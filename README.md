@@ -39,3 +39,23 @@ Copy `.env.example` and configure Convex + Clerk:
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` — Clerk keys (`bunx clerk env pull`)
 - Convex env vars (`bunx convex env set ...`): `CLERK_JWT_ISSUER_DOMAIN`, `ADMIN_EMAILS`
 - Optional: `YOUTUBE_API_KEY`, `CURSEFORGE_API_KEY`, `GITHUB_TOKEN`
+
+## Contributing
+
+Contributions are welcome — bug fixes, guides, add-on listings and UI polish.
+
+1. Fork the repo and create a branch.
+2. Install dependencies: `bun install`
+3. Copy `.env.example` to `.env.local` and fill in your own values. You need your own free Convex and Clerk projects:
+   - `bunx convex dev` sets `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` and `CONVEX_DEPLOYMENT`
+   - From your Clerk dashboard: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
+   - In Convex (`bunx convex env set`): `CLERK_JWT_ISSUER_DOMAIN`, `ADMIN_EMAILS`
+   - Optional: `YOUTUBE_API_KEY`, `CURSEFORGE_API_KEY`, `GITHUB_TOKEN`
+4. Run `bunx convex dev` and `bun run dev` side by side, then open http://localhost:3000.
+5. Before opening a pull request, run `bun run typecheck`, `bun run lint` and `bun test`.
+
+Never commit `.env.local` or any real keys.
+
+## License
+
+[MIT](LICENSE) © 2026 Guides for Gamers / Wooty
