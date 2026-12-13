@@ -1,6 +1,11 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/site.config";
-import { getAllAddons, getAllGuides } from "@/lib/content";
+import {
+  getAddonsData,
+  getGuidesData,
+  getSiteData,
+  getVideoNotesData,
+} from "@/lib/data";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -9,9 +14,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes = [
     "",
-    "/addons",
     "/videos",
     "/guides",
+    "/addons",
     "/resources",
     "/community",
     "/community/build",
@@ -21,19 +26,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
   }));
 
-  const addonRoutes = getAllAddons().map((addon) => ({
+  const [siteData, addons, guides, videoNotes] = await Promise.all([
+    getSiteData(),
+    getAddonsData(),
+    getGuidesData(),
+    getVideoNotesData(),
+  ]);
+
+  const addonRoutes = addons.map((addon) => ({
     url: `${base}/addons/${addon.frontmatter.slug}`,
     lastModified: addon.frontmatter.releaseDate
       ? new Date(addon.frontmatter.releaseDate)
       : now,
   }));
 
-  const guideRoutes = getAllGuides().map((guide) => ({
+  const guideRoutes = guides.map((guide) => ({
     url: `${base}/guides/${guide.frontmatter.slug}`,
     lastModified: new Date(guide.frontmatter.updatedAt),
   }));
 
-  const { videos } = await fetchYouTubeVideos();
+  const { videos } = await fetchYouTubeVideos({
+    currentGame: siteData.currentGame,
+    videoNotes,
+  });
   const videoRoutes = videos.map((video) => ({
     url: `${base}/videos/${video.slug}`,
     lastModified: video.publishedAt ? new Date(video.publishedAt) : now,

@@ -11,6 +11,8 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.15.0",
+    "convex": "^1.51.2",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.91.0",
     "next": "^16.5.1",

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { ExternalLink, Rss } from "lucide-react";
 import { siteConfig } from "@/site.config";
+import { getSiteData, getVideoNotesData } from "@/lib/data";
 import { fetchYouTubeVideos } from "@/lib/youtube";
-import { getGames, getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
+import { getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
 import { NowPlayingBadge } from "@/components/GameFilterBar";
 import { VideoCatalogClient } from "@/components/VideoCatalogClient";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: `Videos — ${siteConfig.videosSection.shortLabel}`,
@@ -14,9 +15,15 @@ export const metadata: Metadata = {
 };
 
 export default async function VideosPage() {
-  const { videos, apiStatus, error } = await fetchYouTubeVideos();
-  const games = getGames();
-  const multiGame = hasMultipleGames();
+  const [siteData, videoNotes] = await Promise.all([
+    getSiteData(),
+    getVideoNotesData(),
+  ]);
+  const { videos, apiStatus, error } = await fetchYouTubeVideos({
+    currentGame: siteData.currentGame,
+    videoNotes,
+  });
+  const multiGame = hasMultipleGames(siteData.gamesCtx);
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
@@ -26,7 +33,9 @@ export default async function VideosPage() {
             <p className="font-mono text-xs uppercase tracking-widest text-purple">
               {siteConfig.videosSection.label}
             </p>
-            {!multiGame && <NowPlayingBadge label={getNowPlayingLabel()} />}
+            {!multiGame && (
+              <NowPlayingBadge label={getNowPlayingLabel(siteData.gamesCtx)} />
+            )}
           </div>
           <h1 className="text-3xl font-bold text-ink sm:text-4xl">Videos</h1>
           <p className="max-w-2xl text-base text-muted">
@@ -71,7 +80,7 @@ export default async function VideosPage() {
       ) : (
         <VideoCatalogClient
           videos={videos}
-          games={games}
+          games={siteData.games}
           showGameFilter={multiGame}
         />
       )}

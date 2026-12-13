@@ -148,27 +148,29 @@ describe("MDX content & verified facts", () => {
     expect(note?.frontmatter.guideSlug).toBe("wow-forever-dungeons-overview");
   });
 
-  test("site.config.ts holds verified brand, games, YouTube, and Discord links", () => {
+  test("site.config.ts holds verified brand, games, YouTube, and Discord links without GFG copy", () => {
     expect(siteConfig.brand.domain).toBe("wootywoot.com");
     expect(siteConfig.brand.mascot).toBe("troll");
     expect(siteConfig.currentGame).toBe("wow-forever");
-    expect(siteConfig.games).toEqual([
-      { id: "wow-forever", name: "WoW Forever" },
-    ]);
+    expect(siteConfig.games).toHaveLength(1);
+    expect(siteConfig.games[0].id).toBe("wow-forever");
+    expect(siteConfig.games[0].name).toBe("WoW Forever");
     expect(siteConfig.videosSection.channelId).toBe("UChDpX4gfvDFT9qeEeaC6VMg");
     expect(siteConfig.community.discordInviteUrl).toBe(
       "https://discord.gg/kUDCVyyY2u",
     );
+
+    const serialized = JSON.stringify(siteConfig).toLowerCase();
+    expect(serialized).not.toContain("guides for gamers");
+    expect(serialized).not.toMatch(/\bgfg\b/);
   });
 });
 
 describe("Games data & switching currentGame", () => {
   test("default single-game config renders WoW Forever labels without multi-game mode", () => {
     expect(hasMultipleGames()).toBe(false);
-    expect(getCurrentGame()).toEqual({
-      id: "wow-forever",
-      name: "WoW Forever",
-    });
+    expect(getCurrentGame().id).toBe("wow-forever");
+    expect(getCurrentGame().name).toBe("WoW Forever");
     expect(getNowPlayingLabel()).toBe("Now playing: WoW Forever");
     expect(formatVideoSeoTitle("Dungeon Breakdown", "wow-forever")).toBe(
       "WoW Forever — Dungeon Breakdown",

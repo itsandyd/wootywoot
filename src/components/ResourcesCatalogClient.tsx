@@ -162,15 +162,14 @@ export function ResourcesCatalogClient({
 
         <div className="wooty-card flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
           <p className="text-sm text-muted">
-            <strong className="text-ink">TODO:</strong> Curate additional
-            community calculators, databases, and reference tools approved by
-            Andrew and the GFG bot.
+            Know a great calculator, database, or web tool for the games we
+            play? Submit it with your Wooty account so we can add it here.
           </p>
           <Link
             href="/community"
             className="wooty-btn-surface shrink-0 px-4 py-2 text-sm"
           >
-            Suggest a resource in Discord
+            Submit a resource
           </Link>
         </div>
       </section>

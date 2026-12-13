@@ -18,27 +18,28 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="text-sm text-muted">
-              {siteConfig.brand.cheer} Free, open-source add-ons,{" "}
-              {siteConfig.videosSection.shortLabel} videos, written guides, and
-              the {siteConfig.community.discordServerName} community.
+              {siteConfig.brand.cheer} {siteConfig.brand.tagline}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-            <Link href="/addons" className="text-muted hover:text-ink">
-              Add-ons
-            </Link>
             <Link href="/videos" className="text-muted hover:text-ink">
               Videos
             </Link>
             <Link href="/guides" className="text-muted hover:text-ink">
               Guides
             </Link>
+            <Link href="/addons" className="text-muted hover:text-ink">
+              Add-ons
+            </Link>
             <Link href="/resources" className="text-muted hover:text-ink">
               Resources
             </Link>
             <Link href="/community" className="text-muted hover:text-ink">
               Community
+            </Link>
+            <Link href="/account" className="text-muted hover:text-ink">
+              Account
             </Link>
             <Link href="/about" className="text-muted hover:text-ink">
               About
@@ -58,14 +59,6 @@ export function SiteFooter() {
               className="text-muted hover:text-ink"
             >
               YouTube
-            </a>
-            <a
-              href={siteConfig.community.curseForgeAuthorUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted hover:text-ink"
-            >
-              CurseForge
             </a>
             <Link href="/rss.xml" className="text-muted hover:text-ink">
               RSS

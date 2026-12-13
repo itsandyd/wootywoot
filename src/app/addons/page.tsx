@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { getAllAddons } from "@/lib/content";
-import { getGames, getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
+import { getAddonsData, getSiteData } from "@/lib/data";
+import { getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
 import { AddonsCatalogClient } from "@/components/AddonsCatalogClient";
 import { NowPlayingBadge } from "@/components/GameFilterBar";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Add-ons",
@@ -10,10 +12,13 @@ export const metadata: Metadata = {
     "The Wooty add-on suite — official open-source add-ons like Wooty Portals plus community-made add-ons like Wooty Lockpicking.",
 };
 
-export default function AddonsPage() {
-  const addons = getAllAddons().map((doc) => doc.frontmatter);
-  const games = getGames();
-  const multiGame = hasMultipleGames();
+export default async function AddonsPage() {
+  const [siteData, addonDocs] = await Promise.all([
+    getSiteData(),
+    getAddonsData(),
+  ]);
+  const addons = addonDocs.map((doc) => doc.frontmatter);
+  const multiGame = hasMultipleGames(siteData.gamesCtx);
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
@@ -22,7 +27,9 @@ export default function AddonsPage() {
           <p className="font-mono text-xs uppercase tracking-widest text-purple">
             Wooty Add-on Suite
           </p>
-          {!multiGame && <NowPlayingBadge label={getNowPlayingLabel()} />}
+          {!multiGame && (
+            <NowPlayingBadge label={getNowPlayingLabel(siteData.gamesCtx)} />
+          )}
         </div>
         <h1 className="text-3xl font-bold text-ink sm:text-4xl">
           Wooty Add-ons
@@ -36,7 +43,7 @@ export default function AddonsPage() {
 
       <AddonsCatalogClient
         addons={addons}
-        games={games}
+        games={siteData.games}
         showGameFilter={multiGame}
       />
     </div>

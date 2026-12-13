@@ -15,14 +15,21 @@ import {
   Users,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
-import { getAddonBySlug, getAllAddons, getGuideBySlug } from "@/lib/content";
+import {
+  getAddonDataBySlug,
+  getAddonsData,
+  getGuideDataBySlug,
+  getSiteData,
+} from "@/lib/data";
 import { formatAddonSeoTitle, getGameName } from "@/lib/games";
 import { fetchGitHubReleases } from "@/lib/github";
 import { AddonLogo } from "@/components/BrandMarks";
+import { BookmarkButton } from "@/components/BookmarkButton";
+import { CommentsSection } from "@/components/CommentsSection";
 import { CurseForgeButton } from "@/components/CurseForgeButton";
 import { MdxContent } from "@/components/MdxContent";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 const THEME_GRADIENTS = {
   portals: "wooty-grad-portals",
@@ -30,8 +37,9 @@ const THEME_GRADIENTS = {
   wooty: "wooty-grad-purple",
 } as const;
 
-export function generateStaticParams() {
-  return getAllAddons().map((doc) => ({ slug: doc.frontmatter.slug }));
+export async function generateStaticParams() {
+  const addons = await getAddonsData();
+  return addons.map((doc) => ({ slug: doc.frontmatter.slug }));
 }
 
 export async function generateMetadata({
@@ -40,13 +48,20 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const addon = getAddonBySlug(slug);
+  const [siteData, addon] = await Promise.all([
+    getSiteData(),
+    getAddonDataBySlug(slug),
+  ]);
   if (!addon) {
     return { title: "Add-on not found" };
   }
 
   return {
-    title: formatAddonSeoTitle(addon.frontmatter.name, addon.frontmatter.game),
+    title: formatAddonSeoTitle(
+      addon.frontmatter.name,
+      addon.frontmatter.game,
+      siteData.gamesCtx,
+    ),
     description: addon.frontmatter.tagline,
   };
 }
@@ -57,15 +72,20 @@ export default async function AddonDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const doc = getAddonBySlug(slug);
+  const [siteData, doc] = await Promise.all([
+    getSiteData(),
+    getAddonDataBySlug(slug),
+  ]);
   if (!doc) notFound();
 
   const { frontmatter: addon, content } = doc;
-  const gameName = getGameName(addon.game);
+  const gameName = getGameName(addon.game, siteData.gamesCtx);
   const githubReleases = await fetchGitHubReleases(addon.githubRepo);
-  const relatedGuides = addon.relatedGuideSlugs
-    .map((guideSlug) => getGuideBySlug(guideSlug))
-    .filter((g): g is NonNullable<typeof g> => g !== null);
+  const relatedGuides = (
+    await Promise.all(
+      addon.relatedGuideSlugs.map((guideSlug) => getGuideDataBySlug(guideSlug)),
+    )
+  ).filter((g): g is NonNullable<typeof g> => g !== null);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -175,6 +195,12 @@ export default async function AddonDetailPage({
           )}
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-cream/90 sm:ml-auto">
+            <BookmarkButton
+              itemType="addon"
+              itemSlug={addon.slug}
+              itemTitle={addon.name}
+              itemGame={addon.game}
+            />
             {addon.version && (
               <span className="rounded-lg bg-black/35 px-2.5 py-1 font-semibold">
                 v{addon.version}
@@ -399,6 +425,8 @@ export default async function AddonDetailPage({
           )}
         </aside>
       </div>
+
+      <CommentsSection targetType="addon" targetSlug={addon.slug} />
     </div>
   );
 }

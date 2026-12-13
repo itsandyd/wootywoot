@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fredoka, Inter } from "next/font/google";
 import { siteConfig } from "@/site.config";
+import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
@@ -22,14 +23,14 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.brand.url),
   title: {
-    default: `${siteConfig.brand.displayName} — Add-ons, Videos & Guides for the Games We Play`,
+    default: `${siteConfig.brand.displayName} — Videos, Guides & Tools for the Games We Play`,
     template: `%s | ${siteConfig.brand.displayName}`,
   },
   description: siteConfig.brand.description,
   openGraph: {
     type: "website",
     siteName: siteConfig.brand.displayName,
-    title: `${siteConfig.brand.displayName} — Add-ons, Videos & Guides for the Games We Play`,
+    title: `${siteConfig.brand.displayName} — Videos, Guides & Tools for the Games We Play`,
     description: siteConfig.brand.description,
     url: siteConfig.brand.url,
   },
@@ -58,9 +59,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <Providers>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </Providers>
       </body>
     </html>
   );

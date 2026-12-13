@@ -10,13 +10,23 @@ import {
   User,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
-import { getAddonBySlug, getAllGuides, getGuideBySlug } from "@/lib/content";
+import {
+  getAddonDataBySlug,
+  getGuideDataBySlug,
+  getGuidesData,
+  getSiteData,
+} from "@/lib/data";
 import { getGameName } from "@/lib/games";
+import { BookmarkButton } from "@/components/BookmarkButton";
+import { CommentsSection } from "@/components/CommentsSection";
 import { LiteYouTubeEmbed } from "@/components/LiteYouTubeEmbed";
 import { MdxContent } from "@/components/MdxContent";
 
-export function generateStaticParams() {
-  return getAllGuides().map((guide) => ({ slug: guide.frontmatter.slug }));
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const guides = await getGuidesData();
+  return guides.map((guide) => ({ slug: guide.frontmatter.slug }));
 }
 
 export async function generateMetadata({
@@ -25,7 +35,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const guide = getGuideBySlug(slug);
+  const guide = await getGuideDataBySlug(slug);
   if (!guide) {
     return { title: "Guide not found" };
   }
@@ -42,13 +52,18 @@ export default async function GuideDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const guide = getGuideBySlug(slug);
+  const [siteData, guide] = await Promise.all([
+    getSiteData(),
+    getGuideDataBySlug(slug),
+  ]);
   if (!guide) notFound();
 
   const { frontmatter: fm, content } = guide;
-  const relatedAddons = fm.relatedAddonSlugs
-    .map((addonSlug) => getAddonBySlug(addonSlug))
-    .filter((a): a is NonNullable<typeof a> => a !== null);
+  const relatedAddons = (
+    await Promise.all(
+      fm.relatedAddonSlugs.map((addonSlug) => getAddonDataBySlug(addonSlug)),
+    )
+  ).filter((a): a is NonNullable<typeof a> => a !== null);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -94,25 +109,33 @@ export default async function GuideDetailPage({
           />
           <div>
             <p className="font-display font-bold text-warn">
-              Draft placeholder guide (v1)
+              Draft placeholder guide
             </p>
             <p className="mt-0.5 text-muted">
-              This MDX file is clearly marked as a draft placeholder. Only
-              verified facts are included; open <code>[TODO]</code> sections
-              wait for Andrew and the GFG bot to finish before public launch.
+              This guide is currently a starter draft. Open <code>[TODO]</code>{" "}
+              sections will be filled in as full write-ups are published.
             </p>
           </div>
         </div>
       )}
 
       <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-block rounded-full border border-purple/40 bg-purple/10 px-3 py-0.5 text-xs font-semibold text-purple">
-            {getGameName(fm.game)}
-          </span>
-          <span className="inline-block rounded-full border border-line bg-surface-2 px-3 py-0.5 text-xs font-semibold text-muted">
-            {fm.topic}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-block rounded-full border border-purple/40 bg-purple/10 px-3 py-0.5 text-xs font-semibold text-purple">
+              {getGameName(fm.game, siteData.gamesCtx)}
+            </span>
+            <span className="inline-block rounded-full border border-line bg-surface-2 px-3 py-0.5 text-xs font-semibold text-muted">
+              {fm.topic}
+            </span>
+          </div>
+
+          <BookmarkButton
+            itemType="guide"
+            itemSlug={fm.slug}
+            itemTitle={fm.title}
+            itemGame={fm.game}
+          />
         </div>
         <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">
           {fm.title}
@@ -164,7 +187,9 @@ export default async function GuideDetailPage({
                 className="wooty-btn-cream px-4 py-2 text-sm"
               >
                 {addon.frontmatter.name}
-                {addon.frontmatter.version ? ` v${addon.frontmatter.version}` : ""}
+                {addon.frontmatter.version
+                  ? ` v${addon.frontmatter.version}`
+                  : ""}
               </Link>
             ))}
           </div>
@@ -184,6 +209,8 @@ export default async function GuideDetailPage({
           </ul>
         </section>
       )}
+
+      <CommentsSection targetType="guide" targetSlug={fm.slug} />
     </article>
   );
 }

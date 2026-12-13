@@ -1,5 +1,5 @@
 import { siteConfig } from "@/site.config";
-import { getAllAddons, getAllGuides } from "@/lib/content";
+import { getAddonsData, getGuidesData } from "@/lib/data";
 
 function escapeXml(value: string): string {
   return value
@@ -12,8 +12,11 @@ function escapeXml(value: string): string {
 
 export async function GET() {
   const base = siteConfig.brand.url;
-  const guides = getAllGuides();
-  const addons = getAllAddons().filter((a) => a.frontmatter.status === "released");
+  const [guides, allAddons] = await Promise.all([
+    getGuidesData(),
+    getAddonsData(),
+  ]);
+  const addons = allAddons.filter((a) => a.frontmatter.status === "released");
 
   const items = [
     ...addons.map((a) => ({

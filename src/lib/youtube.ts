@@ -1,5 +1,5 @@
 import { siteConfig } from "@/site.config";
-import { getAllVideoNotes } from "@/lib/content";
+import { getAllVideoNotes, type VideoNoteDoc } from "@/lib/content";
 import { resolveVideoGameId } from "@/lib/games";
 import {
   fetchYouTubeDataApiVideosStub,
@@ -232,9 +232,11 @@ export function parseYouTubeRssXml(
   return videos;
 }
 
-function getVideoNoteGameOverrides(): Record<string, string | null> {
+function getVideoNoteGameOverrides(
+  notes: readonly VideoNoteDoc[],
+): Record<string, string | null> {
   const overrides: Record<string, string | null> = {};
-  for (const note of getAllVideoNotes()) {
+  for (const note of notes) {
     if (note.frontmatter.game) {
       overrides[note.frontmatter.videoId] = note.frontmatter.game;
     }
@@ -242,9 +244,20 @@ function getVideoNoteGameOverrides(): Record<string, string | null> {
   return overrides;
 }
 
-export async function fetchYouTubeVideos(): Promise<VideoFeedResult> {
+export interface FetchYouTubeVideosOptions {
+  currentGame?: string;
+  videoNotes?: readonly VideoNoteDoc[];
+}
+
+export async function fetchYouTubeVideos(
+  options?: FetchYouTubeVideosOptions,
+): Promise<VideoFeedResult> {
   const apiStatus = getYouTubeDataApiStatus();
-  const gameOverrides = getVideoNoteGameOverrides();
+  const defaultGame = options?.currentGame ?? siteConfig.currentGame;
+  const gameOverrides = getVideoNoteGameOverrides(
+    options?.videoNotes ?? getAllVideoNotes(),
+  );
+  const gamesCtx = { games: siteConfig.games, currentGame: defaultGame };
 
   // Check optional Data API v3 stub first (always null unless YOUTUBE_API_KEY is set and enabled)
   const stubItems = await fetchYouTubeDataApiVideosStub();
@@ -253,7 +266,7 @@ export async function fetchYouTubeVideos(): Promise<VideoFeedResult> {
       videos: stubItems.map((item) => ({
         ...item,
         slug: item.id,
-        game: resolveVideoGameId(gameOverrides[item.id]),
+        game: resolveVideoGameId(gameOverrides[item.id], gamesCtx),
         cleanTitle: cleanVideoTitle(item.title),
         excerpt: buildVideoExcerpt(item.description),
         topics: classifyVideoTopics(item.title, item.description),
@@ -284,7 +297,7 @@ export async function fetchYouTubeVideos(): Promise<VideoFeedResult> {
 
     const xml = await response.text();
     const videos = parseYouTubeRssXml(xml, {
-      defaultGame: siteConfig.currentGame,
+      defaultGame,
       gameOverrides,
     });
 
@@ -304,13 +317,16 @@ export async function fetchYouTubeVideos(): Promise<VideoFeedResult> {
   }
 }
 
-export async function getVideoBySlug(slug: string): Promise<{
+export async function getVideoBySlug(
+  slug: string,
+  options?: FetchYouTubeVideosOptions,
+): Promise<{
   video: VideoItem | null;
   related: VideoItem[];
   allVideos: VideoItem[];
   apiStatus: YouTubeDataApiStatus;
 }> {
-  const { videos, apiStatus } = await fetchYouTubeVideos();
+  const { videos, apiStatus } = await fetchYouTubeVideos(options);
   const video =
     videos.find((item) => item.slug === slug || item.id === slug) ?? null;
 

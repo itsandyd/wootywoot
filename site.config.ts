@@ -1,12 +1,15 @@
 export interface GameConfig {
   readonly id: string;
   readonly name: string;
+  readonly description?: string;
 }
 
 export const games: readonly GameConfig[] = [
   {
     id: "wow-forever",
     name: "WoW Forever",
+    description:
+      "Add-ons, video breakdowns, dungeon guides, and web tools for WoW Forever.",
   },
 ];
 
@@ -19,9 +22,9 @@ export const siteConfig = {
     domain: "wootywoot.com",
     url: "https://wootywoot.com",
     cheer: "Wooty woot!",
-    tagline: "Add-ons, videos, and guides for the games we play.",
+    tagline: "Videos, guides, and tools for the games we play.",
     description:
-      "Wooty: open-source add-ons, Guides for Gamers YouTube videos, written guides, and community tools for the games we play.",
+      "Wooty: YouTube videos, written guides, open-source add-ons, and a gaming community for whatever we're playing next.",
     // Andrew's character is a troll, not an owl. "Wooty woot" is a cheer.
     mascot: "troll" as const,
     authorName: "Andrew",
@@ -29,9 +32,8 @@ export const siteConfig = {
   games,
   currentGame,
   videosSection: {
-    label: "Guides for Gamers on YouTube",
-    shortLabel: "Guides for Gamers",
-    // Verified channel ID — note: @GuidesForGamers is a different channel.
+    label: "Wooty on YouTube",
+    shortLabel: "Wooty",
     channelId: "UChDpX4gfvDFT9qeEeaC6VMg",
     channelUrl: "https://www.youtube.com/channel/UChDpX4gfvDFT9qeEeaC6VMg",
     rssUrl:
@@ -44,13 +46,12 @@ export const siteConfig = {
     discordServerName: "Wooty",
     githubProfileUrl: "https://github.com/itsandyd",
     curseForgeAuthorUrl: "https://www.curseforge.com/wow/addons/wooty-portals",
-    // TODO: Point to the GitHub Issue Form once the wootywoot repo is created and Andrew approves community listing rules.
     addonSubmitUrl: null as string | null,
   },
   nav: [
-    { label: "Add-ons", href: "/addons" },
     { label: "Videos", href: "/videos" },
     { label: "Guides", href: "/guides" },
+    { label: "Add-ons", href: "/addons" },
     { label: "Resources", href: "/resources" },
     { label: "Community", href: "/community" },
     { label: "About", href: "/about" },

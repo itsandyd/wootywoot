@@ -50,17 +50,8 @@ export default function AboutPage() {
           Andrew&apos;s character is a <strong className="text-ink">troll</strong>.)
         </p>
         <p className="text-sm leading-relaxed text-muted sm:text-base">
-          <code>wootywoot.com</code> brings together our open-source add-ons,
-          the{" "}
-          <a
-            href={siteConfig.videosSection.channelUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-purple underline underline-offset-2"
-          >
-            {siteConfig.videosSection.shortLabel} YouTube channel
-          </a>
-          , written MDX guides, and the{" "}
+          <code>wootywoot.com</code> brings together our YouTube videos,
+          written guides, open-source add-ons, and the{" "}
           <a
             href={siteConfig.community.discordInviteUrl}
             target="_blank"
@@ -83,8 +74,8 @@ export default function AboutPage() {
           <div className="rounded-xl border border-line bg-surface-2 p-4">
             <h3 className="font-bold text-ink">Andrew</h3>
             <p className="mt-1 text-xs text-muted">
-              Creator of Wooty Portals (troll) &amp; host of the{" "}
-              {siteConfig.videosSection.shortLabel} videos.
+              Creator of Wooty &amp; host of the{" "}
+              {siteConfig.videosSection.shortLabel} YouTube channel (troll).
             </p>
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-4">

@@ -113,3 +113,21 @@ Every mention across `site.config.ts` and `src/` (44 occurrences) — plus `cont
 3. **Site identity & index UI:** Update layout, home, footer, About, Community, `/community/build`, and all four index pages (`/addons`, `/videos`, `/guides`, `/resources`) to be game-neutral. Show only `"Now playing: <currentGame>"` when `games.length === 1`, and a game filter + item game labels when `games.length > 1`.
 4. **Detail pages:** Drive `/addons/[slug]` and `/videos/[slug]` SEO titles and labels from the item's `game` field so WoW Forever stays where literally true without hardcoding.
 5. **Checks:** Run `bun run typecheck`, `bun run lint`, `bun test` (including a new test verifying that switching `currentGame` updates `"Now playing: ..."`, default RSS video games, and video SEO titles, plus multi-game filter behavior), and commit cleanly on `build-v1`.
+
+---
+
+## 5. Convex + Clerk + Layout & Copy Rework (2026-12-13)
+
+Andrew's direction:
+1. **Scrap all "Guides for Gamers" / "GFG" copy** across the entire site, config, content, and README. The channel and site are simply **Wooty**.
+2. **Rework the layout so it doesn't feel designed just for WoW (and never feels empty):**
+   - Home hero uses the Wooty brand mark + live **Now Playing** snapshot card (video/guide/project counts + latest video preview) with **Watch latest video** and **Join Wooty / Browse Guides** CTAs instead of hardcoding `Get Wooty Portals` or WoW add-on icons into the hero.
+   - Reorder navigation and home sections to lead with **Videos** and **Guides** (which apply to every game), followed by **Community & Member Hub** and **Add-ons & Projects**.
+   - Make `/not-found` game-neutral while keeping the friendly troll mascot and `"Wooty woot!"` cheer.
+3. **Move site data to Convex + add Clerk auth (public user accounts + admin management):**
+   - **Convex tables (`convex/schema.ts`):** `siteSettings`, `games`, `addons`, `guides`, `videoNotes`, `resources`, `users`, `bookmarks`, `comments`, `submissions`.
+   - **Seed (`convex/seed.ts`):** Idempotent seeding of the initial game (`wow-forever`), verified add-ons, draft guides, video note, and curated resources so nothing is lost and the site works immediately.
+   - **Data layer (`src/lib/data.ts`):** Reads live from Convex on the server (`fetchQuery`) when `NEXT_PUBLIC_CONVEX_URL` is configured, with safe fallback to `site.config.ts` and local MDX so tests and offline builds stay green.
+   - **Clerk auth (`@clerk/nextjs`):** `proxy.ts` with bare `clerkMiddleware()`, `<ClerkProvider>` + `ConvexProviderWithClerk`, `/sign-in/[[...sign-in]]` and `/sign-up/[[...sign-up]]` pages, plus header auth controls (`Sign in`, `Join`, `<UserButton />`).
+   - **Public user accounts:** `/account` profile page (display name, bio, favorite game, saved bookmarks, community submissions), one-click **Bookmark / Save** and **Comments** on video, guide, and add-on pages, and a live community submission form on `/community`.
+   - **Admin dashboard (`/admin`):** Role-gated (`role === "admin"`, bootstrapped via `ADMIN_EMAILS` in Convex env) to switch `currentGame`, add games, edit add-ons/guides/resources, and approve/reject community submissions without touching code or redeploying.

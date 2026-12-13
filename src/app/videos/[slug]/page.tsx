@@ -10,22 +10,33 @@ import {
   Zap,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
+import {
+  getAddonDataBySlug,
+  getGuideDataBySlug,
+  getGuidesData,
+  getSiteData,
+  getVideoNoteDataById,
+  getVideoNotesData,
+} from "@/lib/data";
 import { fetchYouTubeVideos, getVideoBySlug } from "@/lib/youtube";
 import { formatVideoSeoTitle, getGameName } from "@/lib/games";
-import {
-  getAddonBySlug,
-  getAllGuides,
-  getGuideBySlug,
-  getVideoNoteById,
-} from "@/lib/content";
+import { BookmarkButton } from "@/components/BookmarkButton";
+import { CommentsSection } from "@/components/CommentsSection";
 import { VideoPlayerWithChapters } from "@/components/VideoPlayerWithChapters";
 import { VideoCard } from "@/components/VideoCard";
 import { MdxContent } from "@/components/MdxContent";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export async function generateStaticParams() {
-  const { videos } = await fetchYouTubeVideos();
+  const [siteData, videoNotes] = await Promise.all([
+    getSiteData(),
+    getVideoNotesData(),
+  ]);
+  const { videos } = await fetchYouTubeVideos({
+    currentGame: siteData.currentGame,
+    videoNotes,
+  });
   return videos.map((video) => ({ slug: video.slug }));
 }
 
@@ -35,13 +46,20 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { video } = await getVideoBySlug(slug);
+  const [siteData, videoNotes] = await Promise.all([
+    getSiteData(),
+    getVideoNotesData(),
+  ]);
+  const { video } = await getVideoBySlug(slug, {
+    currentGame: siteData.currentGame,
+    videoNotes,
+  });
   if (!video) {
     return { title: "Video not found" };
   }
 
   return {
-    title: formatVideoSeoTitle(video.cleanTitle, video.game),
+    title: formatVideoSeoTitle(video.cleanTitle, video.game, siteData.gamesCtx),
     description: video.excerpt,
     openGraph: {
       type: "video.other",
@@ -58,23 +76,31 @@ export default async function VideoDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { video, related } = await getVideoBySlug(slug);
+  const [siteData, videoNotes, allGuides] = await Promise.all([
+    getSiteData(),
+    getVideoNotesData(),
+    getGuidesData(),
+  ]);
+  const { video, related } = await getVideoBySlug(slug, {
+    currentGame: siteData.currentGame,
+    videoNotes,
+  });
   if (!video) notFound();
 
-  const videoNote = getVideoNoteById(video.id);
+  const videoNote = await getVideoNoteDataById(video.id);
 
   // Pair guide from explicit video note OR from any guide referencing this videoId
   const pairedGuide =
     (videoNote?.frontmatter.guideSlug
-      ? getGuideBySlug(videoNote.frontmatter.guideSlug)
+      ? await getGuideDataBySlug(videoNote.frontmatter.guideSlug)
       : null) ??
-    getAllGuides().find((g) => g.frontmatter.videoId === video.id) ??
+    allGuides.find((g) => g.frontmatter.videoId === video.id) ??
     null;
 
   const mentionedAddon = videoNote?.frontmatter.addonSlug
-    ? getAddonBySlug(videoNote.frontmatter.addonSlug)
+    ? await getAddonDataBySlug(videoNote.frontmatter.addonSlug)
     : /wooty\s*portals/i.test(`${video.title} ${video.description}`)
-      ? getAddonBySlug("wooty-portals")
+      ? await getAddonDataBySlug("wooty-portals")
       : null;
 
   const formattedDate = video.publishedAt
@@ -117,24 +143,33 @@ export default async function VideoDetailPage({
       </Link>
 
       <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-purple/40 bg-purple/10 px-2.5 py-0.5 text-xs font-semibold text-purple">
-            {getGameName(video.game)}
-          </span>
-          {video.isShort && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-outline bg-gold px-2.5 py-0.5 text-xs font-bold text-[#1c1338]">
-              <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-              Short
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-purple/40 bg-purple/10 px-2.5 py-0.5 text-xs font-semibold text-purple">
+              {getGameName(video.game, siteData.gamesCtx)}
             </span>
-          )}
-          {video.topics.map((topic) => (
-            <span
-              key={topic}
-              className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-muted"
-            >
-              {topic}
-            </span>
-          ))}
+            {video.isShort && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-outline bg-gold px-2.5 py-0.5 text-xs font-bold text-[#1c1338]">
+                <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                Short
+              </span>
+            )}
+            {video.topics.map((topic) => (
+              <span
+                key={topic}
+                className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-muted"
+              >
+                {topic}
+              </span>
+            ))}
+          </div>
+
+          <BookmarkButton
+            itemType="video"
+            itemSlug={video.slug}
+            itemTitle={video.cleanTitle}
+            itemGame={video.game}
+          />
         </div>
 
         <h1 className="text-2xl font-bold leading-tight text-ink sm:text-4xl">
@@ -239,19 +274,10 @@ export default async function VideoDetailPage({
               </Link>
             </section>
           )}
-
-          {!pairedGuide && (
-            <section className="wooty-card p-5 text-xs text-muted">
-              <p className="font-semibold text-ink">Want a written summary?</p>
-              <p className="mt-1">
-                GFG bot can drop an optional MDX note at{" "}
-                <code>content/videos/{video.id}.mdx</code> to add a 150–300 word
-                summary and pair a written guide.
-              </p>
-            </section>
-          )}
         </aside>
       </div>
+
+      <CommentsSection targetType="video" targetSlug={video.slug} />
 
       {related.length > 0 && (
         <section className="space-y-4 border-t border-line pt-8">
