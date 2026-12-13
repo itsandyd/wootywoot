@@ -22,7 +22,10 @@ import {
   isPublished,
   sanitizePublicCredits,
   sanitizePublicHighlights,
+  stripPublicTodos,
+  stripPublicTodosList,
 } from "../convex/lib/visibility";
+import { PUBLISHED_PORTALS_GUIDE } from "../convex/lib/portalsGuide";
 import {
   formatAddonSeoTitle,
   formatVideoSeoTitle,
@@ -167,21 +170,68 @@ describe("Draft visibility & public copy sanitization", () => {
     ]);
   });
 
-  test("public MDX content loaders hide draft guides and draft video notes by default", () => {
-    // Public calls hide all draft guides and draft video notes
-    expect(getAllGuides()).toEqual([]);
+  test("stripPublicTodos empties todos on public docs without mutating admin source docs", () => {
+    const source = {
+      slug: "wooty-portals",
+      todos: ["TODO: internal item 1", "TODO: internal item 2"],
+    };
+
+    const stripped = stripPublicTodos(source);
+    expect(stripped.todos).toEqual([]);
+    expect(source.todos).toHaveLength(2);
+
+    const strippedList = stripPublicTodosList([source]);
+    expect(strippedList).toHaveLength(1);
+    expect(strippedList[0].todos).toEqual([]);
+    expect(source.todos).toHaveLength(2);
+  });
+
+  test("public MDX content loaders expose published guides while hiding drafts and draft video notes", () => {
+    // Public calls show only published guides and hide drafts
+    const publicGuides = getAllGuides();
+    expect(publicGuides.map((g) => g.frontmatter.slug)).toEqual([
+      "selling-portals-with-wooty-portals",
+    ]);
+
+    const portalsGuide = getGuideBySlug("selling-portals-with-wooty-portals");
+    expect(portalsGuide).not.toBeNull();
+    expect(portalsGuide?.frontmatter.draft).toBe(false);
+    expect(portalsGuide?.frontmatter.title).toBe(
+      "Selling Portals in WoW Forever with Wooty Portals",
+    );
+    expect(portalsGuide?.frontmatter.author).toBe("Wooty");
+    expect(portalsGuide?.frontmatter.videoId).toBeNull();
+    expect(portalsGuide?.frontmatter.todos).toEqual([]);
+
+    const portalsSerialized = `${portalsGuide?.frontmatter.title}\n${portalsGuide?.frontmatter.summary}\n${portalsGuide?.content}`;
+    expect(portalsSerialized).not.toMatch(/\b(TODO|TBD|draft|placeholder|GFG)\b/i);
+    expect(portalsSerialized.toLowerCase()).not.toContain("guides for gamers");
+
+    // Convex seed/migration guide stays in sync with MDX and free of placeholder text
+    expect(PUBLISHED_PORTALS_GUIDE.slug).toBe(
+      "selling-portals-with-wooty-portals",
+    );
+    expect(PUBLISHED_PORTALS_GUIDE.draft).toBe(false);
+    expect(PUBLISHED_PORTALS_GUIDE.title).toBe(portalsGuide!.frontmatter.title);
+    expect(PUBLISHED_PORTALS_GUIDE.author).toBe("Wooty");
+    expect(PUBLISHED_PORTALS_GUIDE.videoId).toBeUndefined();
+    expect(PUBLISHED_PORTALS_GUIDE.bodyMarkdown).not.toMatch(
+      /\b(TODO|TBD|draft|placeholder|GFG)\b/i,
+    );
+
+    // Draft guide and draft video note remain hidden publicly
     expect(getGuideBySlug("wow-forever-dungeons-overview")).toBeNull();
-    expect(getGuideBySlug("selling-portals-with-wooty-portals")).toBeNull();
     expect(getAllVideoNotes()).toEqual([]);
     expect(getVideoNoteById("ibn3bfULyn4")).toBeNull();
 
-    // Admin/internal calls with includeDrafts: true can still read them
+    // Admin/internal calls with includeDrafts: true can still read drafts
     const allGuides = getAllGuides({ includeDrafts: true });
     expect(allGuides.length).toBeGreaterThanOrEqual(2);
-    for (const guide of allGuides) {
-      expect(guide.frontmatter.draft).toBe(true);
-      expect(guide.frontmatter.game).toBe("wow-forever");
-    }
+    const dungeonDraft = getGuideBySlug("wow-forever-dungeons-overview", {
+      includeDrafts: true,
+    });
+    expect(dungeonDraft?.frontmatter.draft).toBe(true);
+    expect(dungeonDraft?.frontmatter.game).toBe("wow-forever");
 
     const draftNote = getVideoNoteById("ibn3bfULyn4", { includeDrafts: true });
     expect(draftNote?.frontmatter.draft).toBe(true);

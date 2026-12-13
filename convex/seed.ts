@@ -1,4 +1,5 @@
 import { internalMutation } from "./_generated/server";
+import { PUBLISHED_PORTALS_GUIDE } from "./lib/portalsGuide";
 
 export const seedInitialData = internalMutation({
   args: {},
@@ -293,48 +294,7 @@ Each long video on \`wootywoot.com\` can link straight to a written guide like t
       .unique();
 
     if (!existingPortalsGuide) {
-      await ctx.db.insert("guides", {
-        slug: "selling-portals-with-wooty-portals",
-        title: "DRAFT: Selling Portals in WoW Forever with Wooty Portals",
-        game: "wow-forever",
-        summary:
-          "Draft placeholder guide walking through Portal shop mode, On call Liminal Passage pickups, bag food/water orders, and avoiding wrong-city invites.",
-        topic: "Add-ons",
-        draft: true,
-        updatedAt: "2026-12-13",
-        author: "Andrew (Draft)",
-        readingTime: "Draft · 3 min",
-        videoId: undefined,
-        relatedAddonSlugs: ["wooty-portals"],
-        todos: [
-          "TODO: Pair with a dedicated Wooty Portals walkthrough video once recorded.",
-          "TODO: Add in-game screenshots of Settings > Targeting and the On call bar.",
-          "TODO: Expand mage tip/pricing notes and real WoW Forever portal stand spots with Andrew's input.",
-        ],
-        bodyMarkdown: `> **DRAFT PLACEHOLDER:** This guide is a starter draft for \`wootywoot.com\`. Verified add-on behavior comes from Wooty Portals release notes; sections marked \`[TODO]\` will be filled in before launch.
-
-## Choosing your mode: Portal shop vs. On call
-
-Wooty Portals gives mages two separate ways to earn tips, and they are mutually exclusive:
-
-- **Open shop** is for sitting in a capital city (such as Orgrimmar or Stormwind). Buyers come to you, Wooty parses chat for local requests, invites matching buyers, and lets you cast and yell from a single click on the bar.
-- **On call** is for mages carrying **Scrolls of Liminal Passage** who want to pick up resting players at remote inns. Turning on **On call** lists your town and destinations in non-mages' **Find a mage** window (\`/wooty\`).
-
-## Setting up Targeting so you stop inviting the wrong city
-
-Wooty Portals parses both **origin** ("from/in/at X") and **destination** ("to X" / "X port") instead of using blind keyword lists. In **Settings › Targeting**:
-
-1. Tick the channels you want Wooty to watch and the portals you know.
-2. Enable skip rules for players in another city, requests to the city you are already standing in, and other mages' adverts.
-3. Add custom city aliases or ignored words (ignored words also block unwanted food and water invites).
-4. Use \`/wp test <sample chat line>\` to verify how Wooty classifies any message before opening shop.
-
-## Advertising food, water, and your exact spot
-
-- Run \`/wp spot on top of the bank\` (or set it in **Settings › Messages**) so \`%location%\` automatically tells customers where to find you.
-- Open **Settings › Food & Water** to tick any edible food or drink currently in your bags — Wooty reads your bags directly rather than guessing spell ranks.
-- Click the **AD** button on the bar to post your customizable advert to your ticked channels (click-only, 30-second cooldown).`,
-      });
+      await ctx.db.insert("guides", PUBLISHED_PORTALS_GUIDE);
     }
 
     const existingVideoNote = await ctx.db

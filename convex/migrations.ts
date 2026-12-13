@@ -1,4 +1,5 @@
 import { internalMutation } from "./_generated/server";
+import { PUBLISHED_PORTALS_GUIDE } from "./lib/portalsGuide";
 import {
   sanitizePublicCredits,
   sanitizePublicHighlights,
@@ -99,5 +100,52 @@ Download links, commands, and release notes will appear here once it launches. W
     }
 
     return { updated };
+  },
+});
+
+/**
+ * Batch 2 migration: publishes the verified `selling-portals-with-wooty-portals`
+ * guide in Convex (idempotent, non-destructive — patches only that single guide
+ * row, zero deletions, zero user record changes, leaves other draft guides untouched).
+ *
+ * Run against dev:  bunx convex run migrations:batch2PublishPortalsGuide
+ * Run against prod: bunx convex run --prod migrations:batch2PublishPortalsGuide
+ */
+export const batch2PublishPortalsGuide = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db
+      .query("guides")
+      .withIndex("by_slug", (q) =>
+        q.eq("slug", PUBLISHED_PORTALS_GUIDE.slug),
+      )
+      .unique();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        title: PUBLISHED_PORTALS_GUIDE.title,
+        game: PUBLISHED_PORTALS_GUIDE.game,
+        summary: PUBLISHED_PORTALS_GUIDE.summary,
+        topic: PUBLISHED_PORTALS_GUIDE.topic,
+        draft: PUBLISHED_PORTALS_GUIDE.draft,
+        updatedAt: PUBLISHED_PORTALS_GUIDE.updatedAt,
+        author: PUBLISHED_PORTALS_GUIDE.author,
+        readingTime: PUBLISHED_PORTALS_GUIDE.readingTime,
+        videoId: PUBLISHED_PORTALS_GUIDE.videoId,
+        relatedAddonSlugs: PUBLISHED_PORTALS_GUIDE.relatedAddonSlugs,
+        todos: PUBLISHED_PORTALS_GUIDE.todos,
+        bodyMarkdown: PUBLISHED_PORTALS_GUIDE.bodyMarkdown,
+      });
+      return {
+        action: "patched" as const,
+        slug: PUBLISHED_PORTALS_GUIDE.slug,
+      };
+    }
+
+    await ctx.db.insert("guides", PUBLISHED_PORTALS_GUIDE);
+    return {
+      action: "inserted" as const,
+      slug: PUBLISHED_PORTALS_GUIDE.slug,
+    };
   },
 });
