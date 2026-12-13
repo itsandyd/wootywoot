@@ -15,7 +15,13 @@ function formatShortDate(iso: string): string {
   }).format(date);
 }
 
-export function VideoCard({ video }: { video: VideoItem }) {
+export function VideoCard({
+  video,
+  gameName,
+}: {
+  video: VideoItem;
+  gameName?: string;
+}) {
   return (
     <article className="wooty-card group flex flex-col overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 hover:border-purple">
       <Link
@@ -46,6 +52,11 @@ export function VideoCard({ video }: { video: VideoItem }) {
       <div className="flex flex-1 flex-col justify-between gap-3 p-4">
         <div>
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            {gameName && (
+              <span className="rounded-md border border-purple/40 bg-purple/10 px-2 py-0.5 text-[11px] font-semibold text-purple">
+                {gameName}
+              </span>
+            )}
             {video.topics.slice(0, 2).map((topic) => (
               <span
                 key={topic}

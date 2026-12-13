@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
 import { getAddonBySlug, getAllGuides, getGuideBySlug } from "@/lib/content";
+import { getGameName } from "@/lib/games";
 import { LiteYouTubeEmbed } from "@/components/LiteYouTubeEmbed";
 import { MdxContent } from "@/components/MdxContent";
 
@@ -105,9 +106,14 @@ export default async function GuideDetailPage({
       )}
 
       <header className="space-y-3">
-        <span className="inline-block rounded-full border border-line bg-surface-2 px-3 py-0.5 text-xs font-semibold text-purple">
-          {fm.topic}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-block rounded-full border border-purple/40 bg-purple/10 px-3 py-0.5 text-xs font-semibold text-purple">
+            {getGameName(fm.game)}
+          </span>
+          <span className="inline-block rounded-full border border-line bg-surface-2 px-3 py-0.5 text-xs font-semibold text-muted">
+            {fm.topic}
+          </span>
+        </div>
         <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">
           {fm.title}
         </h1>

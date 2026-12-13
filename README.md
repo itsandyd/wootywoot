@@ -1,13 +1,13 @@
 # wootywoot.com
 
-Home of the **Wooty** add-on suite for WoW Forever, **Guides for Gamers** YouTube videos, written MDX guides, and the Wooty community.
+Home of the **Wooty** add-on suite, **Guides for Gamers** YouTube videos, written MDX guides, and the Wooty community for the games we play.
 
 ## Stack
 
 - **Next.js** (App Router) + **TypeScript** + **Tailwind CSS** + **MDX** (`next-mdx-remote`, `gray-matter`, `remark-gfm`)
 - Package manager & runtime: **bun**
 - No database, no CMS, no Convex, no Clerk
-- Brand & channel settings live in `site.config.ts`
+- Brand, channel, and game settings (`games` & `currentGame`) live in `site.config.ts`
 
 ## Routes
 

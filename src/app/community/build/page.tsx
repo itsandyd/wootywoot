@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: "Build a Wooty Add-on",
   description:
-    "Developer guide for creating a WoW Forever add-on in the Wooty family: naming, logo kit colors, MIT open-source conventions, and CurseForge tips.",
+    "Developer guide for creating an add-on in the Wooty family: naming, logo kit colors, MIT open-source conventions, and release tips.",
 };
 
 const SWATCHES = [
@@ -125,14 +125,14 @@ export default function CommunityBuildPage() {
       {/* Practical guidelines */}
       <section className="wooty-card space-y-4 p-6">
         <h2 className="text-2xl font-bold text-ink">
-          Good defaults for WoW Forever add-ons
+          Good defaults for Wooty add-ons
         </h2>
         <ul className="space-y-2.5 text-sm text-muted">
           {[
             "Write from scratch and respect licenses (MIT is used for Wooty Portals). Never copy All Rights Reserved add-ons.",
-            "Keep your UI clean and avoid restyling pooled global widgets that leak into other add-ons.",
-            "Use original icons/TGAs rather than Blizzard spell artwork so CurseForge, Discord, and the website stay clear of trademark issues.",
-            "Include clear slash commands and test against WoW Forever's client rules (such as hardware-click chat rules and surname names with no realm).",
+            "Keep your UI clean and avoid restyling shared global widgets that leak into other add-ons.",
+            "Use original icons and artwork rather than copyrighted game assets so CurseForge, Discord, and the website stay clear of trademark issues.",
+            "Include clear commands and test against your target game's client rules and API limits.",
             "Publish clean release zips to CurseForge and tag matching GitHub Releases so wootywoot.com can display your changelog automatically.",
           ].map((tip) => (
             <li key={tip} className="flex items-start gap-2.5">

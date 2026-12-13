@@ -13,7 +13,7 @@ import { WootyLogo } from "@/components/BrandMarks";
 export const metadata: Metadata = {
   title: "Wooty Community",
   description:
-    "Join the Wooty Discord, learn how to build a Wooty-family WoW Forever add-on, or submit your community add-on for listing.",
+    "Join the Wooty Discord, learn how to build a Wooty-family add-on, or submit your community add-on for listing.",
 };
 
 export default function CommunityPage() {
@@ -28,8 +28,8 @@ export default function CommunityPage() {
         </h1>
         <p className="max-w-2xl text-base text-muted">
           The {siteConfig.community.discordServerName} Discord is home base for
-          add-on feedback, bug reports, video ideas, and community-built WoW
-          Forever add-ons.
+          add-on feedback, bug reports, video ideas, and community-built
+          add-ons.
         </p>
       </header>
 
@@ -74,9 +74,9 @@ export default function CommunityPage() {
               Build a Wooty Add-on
             </h2>
             <p className="text-sm text-muted">
-              Want to make a focused WoW Forever add-on under the Wooty banner
-              (like LJay&apos;s Wooty Lockpicking)? Read our developer guide for
-              the Wooty logo system, naming tips, and open-source checklist.
+              Want to make a focused add-on under the Wooty banner (like
+              LJay&apos;s Wooty Lockpicking)? Read our developer guide for the
+              Wooty logo system, naming tips, and open-source checklist.
             </p>
           </div>
 

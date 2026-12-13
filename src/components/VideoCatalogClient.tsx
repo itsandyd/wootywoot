@@ -2,21 +2,40 @@
 
 import { useMemo, useState } from "react";
 import { Search, Zap } from "lucide-react";
+import type { GameConfig } from "@/site.config";
 import type { VideoItem, VideoTopic } from "@/lib/youtube";
+import { GameFilterBar } from "@/components/GameFilterBar";
 import { VideoCard } from "@/components/VideoCard";
 
 interface VideoCatalogClientProps {
   videos: VideoItem[];
+  games: readonly GameConfig[];
+  showGameFilter: boolean;
 }
 
-export function VideoCatalogClient({ videos }: VideoCatalogClientProps) {
+export function VideoCatalogClient({
+  videos,
+  games,
+  showGameFilter,
+}: VideoCatalogClientProps) {
+  const [selectedGame, setSelectedGame] = useState<string>("all");
   const [selectedTopic, setSelectedTopic] = useState<VideoTopic | "All">("All");
   const [shortsMode, setShortsMode] = useState<"all" | "long" | "shorts">("all");
   const [query, setQuery] = useState("");
 
+  const gameNameMap = useMemo(
+    () => new Map(games.map((g) => [g.id, g.name])),
+    [games],
+  );
+
+  const videosForGame = useMemo(() => {
+    if (!showGameFilter || selectedGame === "all") return videos;
+    return videos.filter((v) => v.game === selectedGame);
+  }, [videos, showGameFilter, selectedGame]);
+
   const availableTopics = useMemo(() => {
     const counts = new Map<VideoTopic, number>();
-    for (const v of videos) {
+    for (const v of videosForGame) {
       for (const topic of v.topics) {
         counts.set(topic, (counts.get(topic) ?? 0) + 1);
       }
@@ -24,11 +43,11 @@ export function VideoCatalogClient({ videos }: VideoCatalogClientProps) {
     return [...counts.entries()]
       .sort((a, b) => b[1] - a[1])
       .map(([topic]) => topic);
-  }, [videos]);
+  }, [videosForGame]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return videos.filter((video) => {
+    return videosForGame.filter((video) => {
       if (selectedTopic !== "All" && !video.topics.includes(selectedTopic)) {
         return false;
       }
@@ -40,11 +59,22 @@ export function VideoCatalogClient({ videos }: VideoCatalogClientProps) {
       }
       return true;
     });
-  }, [videos, selectedTopic, shortsMode, query]);
+  }, [videosForGame, selectedTopic, shortsMode, query]);
 
   return (
     <div className="space-y-6">
       <div className="wooty-card space-y-4 p-4 sm:p-5">
+        {showGameFilter && (
+          <GameFilterBar
+            games={games}
+            selectedGame={selectedGame}
+            onSelect={(gameId) => {
+              setSelectedGame(gameId);
+              setSelectedTopic("All");
+            }}
+          />
+        )}
+
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1">
             <Search
@@ -55,7 +85,7 @@ export function VideoCatalogClient({ videos }: VideoCatalogClientProps) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter videos by class, dungeon, or topic..."
+              placeholder="Filter videos by title, topic, or keyword..."
               aria-label="Filter videos"
               className="w-full rounded-xl border border-line bg-surface-2 py-2 pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-purple focus:outline-none"
             />
@@ -102,7 +132,7 @@ export function VideoCatalogClient({ videos }: VideoCatalogClientProps) {
                 : "border border-line bg-surface-2 text-muted hover:border-purple hover:text-ink"
             }`}
           >
-            All topics ({videos.length})
+            All topics ({videosForGame.length})
           </button>
           {availableTopics.map((topic) => (
             <button
@@ -132,6 +162,7 @@ export function VideoCatalogClient({ videos }: VideoCatalogClientProps) {
           <button
             type="button"
             onClick={() => {
+              setSelectedGame("all");
               setSelectedTopic("All");
               setShortsMode("all");
               setQuery("");
@@ -144,7 +175,15 @@ export function VideoCatalogClient({ videos }: VideoCatalogClientProps) {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((video) => (
-            <VideoCard key={video.id} video={video} />
+            <VideoCard
+              key={video.id}
+              video={video}
+              gameName={
+                showGameFilter
+                  ? (gameNameMap.get(video.game) ?? video.game)
+                  : undefined
+              }
+            />
           ))}
         </div>
       )}

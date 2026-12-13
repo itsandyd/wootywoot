@@ -10,7 +10,13 @@ const THEME_GRADIENTS: Record<AddonFrontmatter["theme"], string> = {
   wooty: "wooty-grad-purple",
 };
 
-export function AddonCard({ addon }: { addon: AddonFrontmatter }) {
+export function AddonCard({
+  addon,
+  gameName,
+}: {
+  addon: AddonFrontmatter;
+  gameName?: string;
+}) {
   const isPortals = addon.theme === "portals";
 
   return (
@@ -63,6 +69,11 @@ export function AddonCard({ addon }: { addon: AddonFrontmatter }) {
           <p className="text-sm text-muted">{addon.tagline}</p>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            {gameName && (
+              <span className="rounded-lg border border-purple/40 bg-purple/10 px-2 py-0.5 font-semibold text-purple">
+                {gameName}
+              </span>
+            )}
             {addon.version ? (
               <span className="rounded-lg border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink">
                 v{addon.version}

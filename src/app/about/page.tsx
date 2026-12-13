@@ -13,7 +13,7 @@ import { TrollMascot, WootyLogo } from "@/components/BrandMarks";
 export const metadata: Metadata = {
   title: "About wootywoot.com",
   description:
-    "Meet Andrew (a WoW Forever troll mage), learn what 'Wooty woot!' is all about, and see the contributors behind the Wooty add-on family.",
+    "Meet Andrew (our friendly troll), learn what 'Wooty woot!' is all about, and see the contributors behind the Wooty add-on family.",
 };
 
 export default function AboutPage() {
@@ -33,10 +33,9 @@ export default function AboutPage() {
             About {siteConfig.brand.displayName}
           </h1>
           <p className="text-sm text-[#e8dcff] sm:text-base">
-            Built for WoW Forever players by Andrew — a Horde{" "}
-            <strong>troll mage</strong> who got tired of wrestling chat windows
-            while opening portals, and wanted one clean home for the Wooty
-            add-on suite and our YouTube guides.
+            Built by Andrew — whose character is a <strong>troll</strong> — as
+            one clean home for the Wooty add-on suite, our YouTube videos, and
+            written guides for the games we play.
           </p>
         </div>
       </header>
@@ -47,13 +46,12 @@ export default function AboutPage() {
         </h2>
         <p className="text-sm leading-relaxed text-muted sm:text-base">
           <strong>&ldquo;Wooty woot!&rdquo;</strong> is a cheer — the kind you
-          throw out when a clean dungeon drop lands or a portal opens right on
-          time. (For the record, Andrew&apos;s character is a{" "}
-          <strong className="text-ink">troll mage</strong>.)
+          throw out when a big drop lands or a run goes right. (For the record,
+          Andrew&apos;s character is a <strong className="text-ink">troll</strong>.)
         </p>
         <p className="text-sm leading-relaxed text-muted sm:text-base">
-          <code>wootywoot.com</code> brings together our open-source WoW Forever
-          add-ons, the{" "}
+          <code>wootywoot.com</code> brings together our open-source add-ons,
+          the{" "}
           <a
             href={siteConfig.videosSection.channelUrl}
             target="_blank"
@@ -85,8 +83,8 @@ export default function AboutPage() {
           <div className="rounded-xl border border-line bg-surface-2 p-4">
             <h3 className="font-bold text-ink">Andrew</h3>
             <p className="mt-1 text-xs text-muted">
-              Creator of Wooty Portals (troll mage) &amp; host of the WoW
-              Forever videos.
+              Creator of Wooty Portals (troll) &amp; host of the{" "}
+              {siteConfig.videosSection.shortLabel} videos.
             </p>
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-4">

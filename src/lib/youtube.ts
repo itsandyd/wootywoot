@@ -1,4 +1,6 @@
 import { siteConfig } from "@/site.config";
+import { getAllVideoNotes } from "@/lib/content";
+import { resolveVideoGameId } from "@/lib/games";
 import {
   fetchYouTubeDataApiVideosStub,
   getYouTubeDataApiStatus,
@@ -24,6 +26,7 @@ export interface VideoChapter {
 export interface VideoItem {
   id: string;
   slug: string;
+  game: string;
   title: string;
   cleanTitle: string;
   url: string;
@@ -42,6 +45,11 @@ export interface VideoFeedResult {
   videos: VideoItem[];
   apiStatus: YouTubeDataApiStatus;
   error: string | null;
+}
+
+export interface ParseYouTubeRssOptions {
+  defaultGame?: string;
+  gameOverrides?: Record<string, string | null | undefined>;
 }
 
 export function decodeXmlEntities(input: string): string {
@@ -100,7 +108,11 @@ export function classifyVideoTopics(
   const haystack = `${title}\n${description}`.toLowerCase();
   const topics: VideoTopic[] = [];
 
-  if (/\b(healer|healers|holy paladin|resto|restoration|priest|healing)\b/.test(haystack)) {
+  if (
+    /\b(healer|healers|holy paladin|resto|restoration|priest|healing)\b/.test(
+      haystack,
+    )
+  ) {
     topics.push("Healers");
   }
   if (
@@ -144,7 +156,7 @@ export function buildVideoExcerpt(description: string): string {
     .find((p) => p.length > 0 && !/^chapters$/i.test(p));
 
   if (!firstParagraph) {
-    return "Watch on YouTube for the full WoW Forever breakdown.";
+    return "Watch on YouTube for the full breakdown.";
   }
 
   if (firstParagraph.length <= 220) {
@@ -154,9 +166,15 @@ export function buildVideoExcerpt(description: string): string {
   return `${firstParagraph.slice(0, 217).trimEnd()}...`;
 }
 
-export function parseYouTubeRssXml(xml: string): VideoItem[] {
+export function parseYouTubeRssXml(
+  xml: string,
+  options?: ParseYouTubeRssOptions,
+): VideoItem[] {
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)];
   const videos: VideoItem[] = [];
+  const defaultGame = options?.defaultGame ?? siteConfig.currentGame;
+  const gameOverrides = options?.gameOverrides ?? {};
+  const gamesCtx = { games: siteConfig.games, currentGame: defaultGame };
 
   for (const match of entries) {
     const entry = match[1];
@@ -176,7 +194,9 @@ export function parseYouTubeRssXml(xml: string): VideoItem[] {
     const thumbnailUrl =
       readTag(/<media:thumbnail[^>]*url="([^"]+)"/) ||
       `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-    const description = readTag(/<media:description>([\s\S]*?)<\/media:description>/);
+    const description = readTag(
+      /<media:description>([\s\S]*?)<\/media:description>/,
+    );
     const authorName =
       readTag(/<author>\s*<name>([^<]+)<\/name>/) ||
       siteConfig.videosSection.shortLabel;
@@ -188,9 +208,12 @@ export function parseYouTubeRssXml(xml: string): VideoItem[] {
       /#shorts\b/i.test(title) ||
       /#shorts\b/i.test(description);
 
+    const game = resolveVideoGameId(gameOverrides[id], gamesCtx);
+
     videos.push({
       id,
       slug: id,
+      game,
       title,
       cleanTitle: cleanVideoTitle(title),
       url,
@@ -209,8 +232,19 @@ export function parseYouTubeRssXml(xml: string): VideoItem[] {
   return videos;
 }
 
+function getVideoNoteGameOverrides(): Record<string, string | null> {
+  const overrides: Record<string, string | null> = {};
+  for (const note of getAllVideoNotes()) {
+    if (note.frontmatter.game) {
+      overrides[note.frontmatter.videoId] = note.frontmatter.game;
+    }
+  }
+  return overrides;
+}
+
 export async function fetchYouTubeVideos(): Promise<VideoFeedResult> {
   const apiStatus = getYouTubeDataApiStatus();
+  const gameOverrides = getVideoNoteGameOverrides();
 
   // Check optional Data API v3 stub first (always null unless YOUTUBE_API_KEY is set and enabled)
   const stubItems = await fetchYouTubeDataApiVideosStub();
@@ -219,6 +253,7 @@ export async function fetchYouTubeVideos(): Promise<VideoFeedResult> {
       videos: stubItems.map((item) => ({
         ...item,
         slug: item.id,
+        game: resolveVideoGameId(gameOverrides[item.id]),
         cleanTitle: cleanVideoTitle(item.title),
         excerpt: buildVideoExcerpt(item.description),
         topics: classifyVideoTopics(item.title, item.description),
@@ -248,7 +283,10 @@ export async function fetchYouTubeVideos(): Promise<VideoFeedResult> {
     }
 
     const xml = await response.text();
-    const videos = parseYouTubeRssXml(xml);
+    const videos = parseYouTubeRssXml(xml, {
+      defaultGame: siteConfig.currentGame,
+      gameOverrides,
+    });
 
     return {
       videos,

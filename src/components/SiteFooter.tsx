@@ -18,9 +18,9 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="text-sm text-muted">
-              {siteConfig.brand.cheer} Free, open-source add-ons for WoW
-              Forever, {siteConfig.videosSection.shortLabel} videos, written
-              guides, and the {siteConfig.community.discordServerName} community.
+              {siteConfig.brand.cheer} Free, open-source add-ons,{" "}
+              {siteConfig.videosSection.shortLabel} videos, written guides, and
+              the {siteConfig.community.discordServerName} community.
             </p>
           </div>
 

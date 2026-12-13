@@ -45,17 +45,17 @@ export default async function HomePage() {
           <div className="max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-outline bg-gold px-3 py-1 font-display text-xs font-bold text-[#1c1338]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{siteConfig.brand.cheer} WoW Forever Hub</span>
+              <span>{siteConfig.brand.cheer}</span>
             </div>
 
             <h1 className="text-3xl font-bold leading-tight text-cream sm:text-5xl">
-              {siteConfig.brand.cheer} Add-ons and guides for WoW Forever
+              Wooty: add-ons, videos, and guides for the games we play.
             </h1>
 
             <p className="max-w-xl text-base text-[#e8dcff] sm:text-lg">
               Free, open-source add-ons from the Wooty family, plus the latest{" "}
               {siteConfig.videosSection.shortLabel} YouTube videos, written
-              guides, and community resources.
+              guides, and community tools.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -149,8 +149,8 @@ export default async function HomePage() {
             </div>
             <div className="flex flex-1 flex-col justify-between gap-4 p-5">
               <p className="text-sm text-muted">
-                Making a WoW Forever add-on? Join the Wooty family with our logo
-                kit, naming conventions, and open-source starter tips.
+                Making an add-on? Join the Wooty family with our logo kit,
+                naming conventions, and open-source starter tips.
               </p>
               <div>
                 <Link
@@ -177,7 +177,7 @@ export default async function HomePage() {
               id="latest-videos-heading"
               className="mt-1 text-2xl font-bold text-ink sm:text-3xl"
             >
-              Latest WoW Forever Videos
+              Latest Videos
             </h2>
           </div>
           <Link
@@ -280,8 +280,8 @@ export default async function HomePage() {
               Join the {siteConfig.community.discordServerName} Discord
             </h2>
             <p className="text-sm text-[#e8dcff]">
-              Report bugs, suggest features, follow Wooty Portals &amp; Wooty
-              Lockpicking updates, or share your own WoW Forever add-on.
+              Report bugs, suggest features, follow Wooty add-on updates, or
+              share your own community add-on.
             </p>
           </div>
 

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
 import { getAddonBySlug, getAllAddons, getGuideBySlug } from "@/lib/content";
+import { formatAddonSeoTitle, getGameName } from "@/lib/games";
 import { fetchGitHubReleases } from "@/lib/github";
 import { AddonLogo } from "@/components/BrandMarks";
 import { CurseForgeButton } from "@/components/CurseForgeButton";
@@ -45,7 +46,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `WoW Forever ${addon.frontmatter.name}`,
+    title: formatAddonSeoTitle(addon.frontmatter.name, addon.frontmatter.game),
     description: addon.frontmatter.tagline,
   };
 }
@@ -60,6 +61,7 @@ export default async function AddonDetailPage({
   if (!doc) notFound();
 
   const { frontmatter: addon, content } = doc;
+  const gameName = getGameName(addon.game);
   const githubReleases = await fetchGitHubReleases(addon.githubRepo);
   const relatedGuides = addon.relatedGuideSlugs
     .map((guideSlug) => getGuideBySlug(guideSlug))
@@ -178,9 +180,13 @@ export default async function AddonDetailPage({
                 v{addon.version}
               </span>
             )}
-            {addon.gameVersion && (
+            {addon.gameVersion ? (
               <span className="rounded-lg bg-black/35 px-2.5 py-1">
                 {addon.gameVersion}
+              </span>
+            ) : (
+              <span className="rounded-lg bg-black/35 px-2.5 py-1">
+                {gameName}
               </span>
             )}
             {addon.license && (
@@ -234,7 +240,7 @@ export default async function AddonDetailPage({
                 TODO: Approved in-game screenshots coming soon
               </p>
               <p className="mt-1">
-                No fabricated UI mockups are shown here. Real WoW Forever
+                No fabricated UI mockups are shown here. Real {gameName}{" "}
                 captures will be added once approved for web release.
               </p>
             </div>

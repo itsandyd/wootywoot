@@ -1,3 +1,17 @@
+export interface GameConfig {
+  readonly id: string;
+  readonly name: string;
+}
+
+export const games: readonly GameConfig[] = [
+  {
+    id: "wow-forever",
+    name: "WoW Forever",
+  },
+];
+
+export const currentGame = "wow-forever";
+
 export const siteConfig = {
   brand: {
     name: "wootywoot",
@@ -5,13 +19,15 @@ export const siteConfig = {
     domain: "wootywoot.com",
     url: "https://wootywoot.com",
     cheer: "Wooty woot!",
-    tagline: "Free, open-source add-ons and guides for WoW Forever.",
+    tagline: "Add-ons, videos, and guides for the games we play.",
     description:
-      "Home of the Wooty add-on suite for WoW Forever, Guides for Gamers YouTube videos, written guides, and the Wooty community.",
-    // Andrew's character is a troll mage, not an owl. "Wooty woot" is a cheer.
+      "Wooty: open-source add-ons, Guides for Gamers YouTube videos, written guides, and community tools for the games we play.",
+    // Andrew's character is a troll, not an owl. "Wooty woot" is a cheer.
     mascot: "troll" as const,
     authorName: "Andrew",
   },
+  games,
+  currentGame,
   videosSection: {
     label: "Guides for Gamers on YouTube",
     shortLabel: "Guides for Gamers",
@@ -41,7 +57,7 @@ export const siteConfig = {
   ],
   legal: {
     fanSiteDisclaimer:
-      "Fan site, not affiliated with Blizzard Entertainment. World of Warcraft and WoW are trademarks of Blizzard Entertainment, Inc.",
+      "Independent fan site, not affiliated with Blizzard Entertainment or any game publisher. World of Warcraft, WoW, and other game names are trademarks of their respective owners.",
   },
 } as const;
 

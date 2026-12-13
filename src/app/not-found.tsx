@@ -17,8 +17,8 @@ export default function NotFound() {
         That portal led to nowhere
       </h1>
       <p className="mt-3 max-w-md text-sm text-muted sm:text-base">
-        Even our friendly troll mage couldn&apos;t find this page. {siteConfig.brand.cheer}{" "}
-        Let&apos;s get you back to a real capital city.
+        Even our friendly troll couldn&apos;t find this page.{" "}
+        {siteConfig.brand.cheer} Let&apos;s get you back home.
       </p>
 
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

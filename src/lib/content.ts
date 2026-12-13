@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { siteConfig } from "@/site.config";
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
 
@@ -28,6 +29,7 @@ export interface AddonFallbackRelease {
 export interface AddonFrontmatter {
   slug: string;
   name: string;
+  game: string;
   tagline: string;
   status: "released" | "coming-soon";
   official: boolean;
@@ -66,6 +68,7 @@ export type GuideTopic =
 export interface GuideFrontmatter {
   slug: string;
   title: string;
+  game: string;
   summary: string;
   topic: GuideTopic;
   draft: boolean;
@@ -84,6 +87,7 @@ export interface GuideDoc {
 
 export interface VideoNoteFrontmatter {
   videoId: string;
+  game: string | null;
   summary: string;
   guideSlug: string | null;
   addonSlug: string | null;
@@ -120,6 +124,10 @@ export function getAllAddons(): AddonDoc[] {
         frontmatter: {
           slug: fm.slug ?? slug,
           name: fm.name ?? slug,
+          game:
+            typeof fm.game === "string" && fm.game.trim()
+              ? fm.game.trim()
+              : siteConfig.currentGame,
           tagline: fm.tagline ?? "",
           status: fm.status ?? "coming-soon",
           official: Boolean(fm.official),
@@ -170,6 +178,10 @@ export function getAllGuides(): GuideDoc[] {
         frontmatter: {
           slug: fm.slug ?? slug,
           title: fm.title ?? slug,
+          game:
+            typeof fm.game === "string" && fm.game.trim()
+              ? fm.game.trim()
+              : siteConfig.currentGame,
           summary: fm.summary ?? "",
           topic: fm.topic ?? "Add-ons",
           draft: Boolean(fm.draft),
@@ -192,22 +204,33 @@ export function getGuideBySlug(slug: string): GuideDoc | null {
   return getAllGuides().find((doc) => doc.frontmatter.slug === slug) ?? null;
 }
 
-export function getVideoNoteById(videoId: string): VideoNoteDoc | null {
+export function getAllVideoNotes(): VideoNoteDoc[] {
   const files = readMdxDirectory("videos");
-  const match = files.find((f) => f.slug === videoId);
-  if (!match) return null;
 
-  const { data, content } = matter(match.raw);
-  const fm = data as Partial<VideoNoteFrontmatter>;
+  return files.map(({ slug, raw }) => {
+    const { data, content } = matter(raw);
+    const fm = data as Partial<VideoNoteFrontmatter>;
 
-  return {
-    frontmatter: {
-      videoId: fm.videoId ?? videoId,
-      summary: fm.summary ?? "",
-      guideSlug: fm.guideSlug ?? null,
-      addonSlug: fm.addonSlug ?? null,
-      draft: Boolean(fm.draft),
-    },
-    content,
-  };
+    return {
+      frontmatter: {
+        videoId: fm.videoId ?? slug,
+        game:
+          typeof fm.game === "string" && fm.game.trim()
+            ? fm.game.trim()
+            : null,
+        summary: fm.summary ?? "",
+        guideSlug: fm.guideSlug ?? null,
+        addonSlug: fm.addonSlug ?? null,
+        draft: Boolean(fm.draft),
+      },
+      content,
+    };
+  });
+}
+
+export function getVideoNoteById(videoId: string): VideoNoteDoc | null {
+  return (
+    getAllVideoNotes().find((note) => note.frontmatter.videoId === videoId) ??
+    null
+  );
 }

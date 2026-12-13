@@ -2,28 +2,33 @@ import type { Metadata } from "next";
 import { ExternalLink, Rss } from "lucide-react";
 import { siteConfig } from "@/site.config";
 import { fetchYouTubeVideos } from "@/lib/youtube";
+import { getGames, getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
+import { NowPlayingBadge } from "@/components/GameFilterBar";
 import { VideoCatalogClient } from "@/components/VideoCatalogClient";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: `WoW Forever Videos — ${siteConfig.videosSection.shortLabel}`,
-  description: `Latest WoW Forever YouTube videos and Shorts from ${siteConfig.videosSection.shortLabel}, refreshed automatically.`,
+  title: `Videos — ${siteConfig.videosSection.shortLabel}`,
+  description: `Latest YouTube videos and Shorts from ${siteConfig.videosSection.shortLabel}, refreshed automatically.`,
 };
 
 export default async function VideosPage() {
   const { videos, apiStatus, error } = await fetchYouTubeVideos();
+  const games = getGames();
+  const multiGame = hasMultipleGames();
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <p className="font-mono text-xs uppercase tracking-widest text-purple">
-            {siteConfig.videosSection.label}
-          </p>
-          <h1 className="text-3xl font-bold text-ink sm:text-4xl">
-            WoW Forever Videos
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="font-mono text-xs uppercase tracking-widest text-purple">
+              {siteConfig.videosSection.label}
+            </p>
+            {!multiGame && <NowPlayingBadge label={getNowPlayingLabel()} />}
+          </div>
+          <h1 className="text-3xl font-bold text-ink sm:text-4xl">Videos</h1>
           <p className="max-w-2xl text-base text-muted">
             Every recent upload from our YouTube channel, complete with
             chapters, topic filters, and a Shorts toggle.
@@ -64,7 +69,11 @@ export default async function VideosPage() {
           </a>
         </div>
       ) : (
-        <VideoCatalogClient videos={videos} />
+        <VideoCatalogClient
+          videos={videos}
+          games={games}
+          showGameFilter={multiGame}
+        />
       )}
     </div>
   );

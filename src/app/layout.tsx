@@ -22,14 +22,14 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.brand.url),
   title: {
-    default: `${siteConfig.brand.displayName} — WoW Forever Add-ons, Videos & Guides`,
+    default: `${siteConfig.brand.displayName} — Add-ons, Videos & Guides for the Games We Play`,
     template: `%s | ${siteConfig.brand.displayName}`,
   },
   description: siteConfig.brand.description,
   openGraph: {
     type: "website",
     siteName: siteConfig.brand.displayName,
-    title: `${siteConfig.brand.displayName} — WoW Forever Add-ons, Videos & Guides`,
+    title: `${siteConfig.brand.displayName} — Add-ons, Videos & Guides for the Games We Play`,
     description: siteConfig.brand.description,
     url: siteConfig.brand.url,
   },
