@@ -1,0 +1,108 @@
+---
+slug: "wooty-portals"
+name: "Wooty Portals"
+tagline: "Run a city portal shop or go On call for remote Liminal Passage pickups in WoW Forever."
+status: "released"
+official: true
+logo: "wooty-portals"
+theme: "portals"
+version: "2.1.2"
+releaseDate: "2026-12-11"
+gameVersion: "WoW Forever 1.60.1"
+license: "MIT"
+curseForgeId: 1830078
+curseForgeUrl: "https://www.curseforge.com/wow/addons/wooty-portals"
+githubRepo: "itsandyd/wooty-portals"
+author: "Andrew"
+order: 1
+credits:
+  - name: "Andrew"
+    role: "Author & maintainer"
+  - name: "Khromium"
+    role: "Community contributor (TODO: confirm final credit wording with Andrew & Khromium when 2.3.0 ships)"
+    todo: true
+  - name: "Community testers"
+    role: "TODO: add named testers with Andrew's approval"
+    todo: true
+highlights:
+  - "Two separate ways to sell: Open shop in a capital city, or go On call for remote Scroll of Liminal Passage pickups."
+  - "Find a mage (/wooty) lets non-mages pick a destination, choose Meet in town or Pick me up, and call an on-call mage — or open an editable chat request."
+  - "Origin-and-destination chat parsing skips people in another city, requests to your current city, and other mages' adverts, with custom keyword and ignore lists."
+  - "Reads food and drink straight from your bags, lets you edit every whisper and yell, and includes a one-click AD channel advert button."
+  - "Tracks earnings, invite-to-tip funnel, and top customers, with a realm/faction leaderboard synced over the hidden WootyNet channel."
+commands:
+  - cmd: "/wooty"
+    description: "Open the portal bar (mages) or Find a mage (non-mages)."
+  - cmd: "/wp open | close"
+    description: "Open or close your city portal shop."
+  - cmd: "/wp show | hide | reset"
+    description: "Show, hide, or reset the Wooty Portals bar."
+  - cmd: "/wp stats"
+    description: "Open the Stats tab (earnings, funnel, demand, and leaderboard)."
+  - cmd: "/wp test <message>"
+    description: "Test how the matcher reads a sample chat message."
+  - cmd: "/wp spot <text>"
+    description: "Append a spot note to %location% (for example, 'on top of the bank')."
+  - cmd: "/wooty new"
+    description: "Reopen the What's new window."
+  - cmd: "/wooty share off"
+    description: "Opt out of sharing your totals on the leaderboard."
+  - cmd: "/wooty net off"
+    description: "Leave the hidden WootyNet data channel."
+fallbackChangelog:
+  - version: "2.1.2"
+    date: "2026-12-11"
+    summary: "Cleaner whisper routing and readable gold totals on the leaderboard (CurseForge file #10198482)."
+    bullets:
+      - "Skipped redundant leaderboard whispers to peers already reached over WootyNet or WootyPortals, eliminating 'No player named' chat spam for logged-off players."
+      - "Formatted leaderboard gold totals as readable gold/silver/copper (e.g. 57g 40s) instead of decimal gold."
+      - "Sized leaderboard pages dynamically to fill the open window."
+  - version: "2.1.1"
+    date: "2026-12-10"
+    summary: "Automatic leaderboard sync via WootyNet and community links."
+    bullets:
+      - "Added the hidden WootyNet data channel so players discover each other automatically without joining a visible chat channel."
+      - "Turned leaderboard sharing on by default with a one-time notice and opt-out commands (/wooty share off, /wooty net off)."
+      - "Added Discord and YouTube community link buttons to the header."
+  - version: "2.1.0"
+    date: "2026-12-09"
+    summary: "On call mode, Find a mage, and remote Scroll of Liminal Passage pickups."
+    bullets:
+      - "Split city selling (Open shop) and remote travel (On call) into two mutually exclusive modes."
+      - "Added destination-first Find a mage booking with Meet in town and Pick me up options, with no suggested tip shown to passengers."
+      - "Styled the customer finder to match the Wooty bar and added scalable font support."
+todos:
+  - "TODO: Add approved in-game screenshots and short GIFs of the portal bar, Find a mage window, and Stats tab."
+  - "TODO: Publish GitHub Releases on itsandyd/wooty-portals so the changelog pulls live from GitHub Releases automatically."
+  - "TODO: Confirm contributor and tester credit wording with Andrew and Khromium."
+  - "TODO: Optional Phase 2 — add CURSEFORGE_API_KEY to show live download counts."
+relatedGuideSlugs:
+  - "selling-portals-with-wooty-portals"
+relatedVideoIds: []
+---
+
+## Two ways to sell portals
+
+Wooty Portals separates stationary city portal stands from travelling **Scroll of Liminal Passage** pickups so you never get pulled out of your shop by accident. You can only run one mode at a time — turning one on switches the other off.
+
+### 1. Portal shop (stay in a capital city)
+
+Click **Open shop** on the bar while standing in a portal city. Wooty watches your chosen chat channels for portal buyers, parses both where they are and where they want to go, and invites valid local buyers automatically. Click a portal button on the bar to cast the portal and yell your customizable announcement (right-click yells without casting).
+
+### 2. Liminal Passage pickups (go to the player)
+
+Click **On call** instead. Your town and destinations appear in **Find a mage** for players who aren't mages. A player resting at a remote inn can choose **Pick me up** and call you. Click **Accept** to invite them, then use your **Liminal Passage** button to travel to them and cast their portal back to a city. Both players need to be grouped and resting at an inn or capital, and you'll need a Scroll of Liminal Passage, a portal rune, and **Take remote rides with Liminal Passage** enabled in **Settings › General**.
+
+## Not a mage? Use Find a mage
+
+Type `/wooty` on any non-mage character to open **Find a mage**. Choose your destination, pick **Meet in town** or **Pick me up**, and click **Call** beside an on-call mage. If nobody is on call, click **Write a request** to open an editable request right in your native chat box — Wooty never forces a suggested tip amount on passengers.
+
+## Install & setup
+
+1. Install **Wooty Portals** through the CurseForge app or download the latest release zip from CurseForge.
+2. Log in to **WoW Forever (1.60.1)** and run `/wooty` (or click the minimap icon) to open the first-run tour.
+3. Under **Settings › Targeting**, pick the channels to watch, the portals you sell, and any custom keywords or ignored words.
+4. Under **Settings › Messages**, customize your whispers, channel advert (`AD` button), and optional spot note (`/wp spot on top of the bank`).
+5. Under **Settings › Food & Water**, tick any conjured food or drink currently in your bags to advertise and track orders.
+
+> **Note on open source:** Wooty Portals is written from scratch under the MIT license. The public contributor mirror lives at `itsandyd/wooty-portals` on GitHub.

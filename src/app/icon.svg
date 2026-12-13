@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="wooty-fav-bg" cx="32%" cy="22%" r="90%">
+      <stop offset="0" stop-color="#5a40a8"/>
+      <stop offset="1" stop-color="#1c1338"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#wooty-fav-bg)"/>
+  <polyline points="24,54 42,100 64,66 86,100 104,54" fill="none" stroke="#140e1c" stroke-width="23" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="24,54 42,100 64,66 86,100 104,54" fill="none" stroke="#fff3d6" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M64,14 Q64,30 80,30 Q64,30 64,46 Q64,30 48,30 Q64,30 64,14Z" fill="#ffcf5a" stroke="#140e1c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M99,22 Q99,28 105,28 Q99,28 99,34 Q99,28 93,28 Q99,28 99,22Z" fill="#ffcf5a" stroke="#140e1c" stroke-width="1" stroke-linejoin="round"/>
+</svg>
