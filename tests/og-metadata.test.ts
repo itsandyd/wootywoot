@@ -6,6 +6,8 @@ import {
   buildAddonMetadata,
   buildGuideMetadata,
   buildVideoMetadata,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
   siteMetadata,
   siteViewport,
 } from "../src/lib/metadata";
@@ -76,7 +78,7 @@ describe("Root metadata & Discord embed viewport", () => {
 });
 
 describe("Detail page metadata helpers", () => {
-  test("addon and guide metadata populate OG & Twitter while inheriting the branded hero card", () => {
+  test("addon and guide metadata populate OG & Twitter with the branded hero card", () => {
     const addonMeta = buildAddonMetadata({
       slug: "wooty-portals",
       title: "WoW Forever Wooty Portals",
@@ -84,10 +86,13 @@ describe("Detail page metadata helpers", () => {
     });
     expect(addonMeta.openGraph?.title).toBe("WoW Forever Wooty Portals");
     expect(addonMeta.openGraph?.url).toBe("/addons/wooty-portals");
-    expect(addonMeta.openGraph?.images).toBeUndefined();
+    expect(addonMeta.openGraph?.images).toEqual([DEFAULT_OG_IMAGE]);
     expect((addonMeta.twitter as { card?: string }).card).toBe(
       "summary_large_image",
     );
+    expect((addonMeta.twitter as { images?: unknown[] }).images).toEqual([
+      DEFAULT_TWITTER_IMAGE,
+    ]);
 
     const guideMeta = buildGuideMetadata({
       slug: "selling-portals-with-wooty-portals",
@@ -101,10 +106,13 @@ describe("Detail page metadata helpers", () => {
     expect(guideMeta.openGraph?.url).toBe(
       "/guides/selling-portals-with-wooty-portals",
     );
-    expect(guideMeta.openGraph?.images).toBeUndefined();
+    expect(guideMeta.openGraph?.images).toEqual([DEFAULT_OG_IMAGE]);
     expect((guideMeta.twitter as { card?: string }).card).toBe(
       "summary_large_image",
     );
+    expect((guideMeta.twitter as { images?: unknown[] }).images).toEqual([
+      DEFAULT_TWITTER_IMAGE,
+    ]);
   });
 
   test("video metadata uses the YouTube thumbnail for OG and Twitter large image cards", () => {

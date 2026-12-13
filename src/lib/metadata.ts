@@ -1,8 +1,29 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/site.config";
-import { OG_THEME_COLOR } from "@/lib/og-card";
+import {
+  OG_IMAGE_ALT,
+  OG_IMAGE_CONTENT_TYPE,
+  OG_IMAGE_SIZE,
+  OG_THEME_COLOR,
+} from "@/lib/og-card";
 
 export const DEFAULT_SITE_TITLE = `${siteConfig.brand.displayName} — Videos, Guides & Tools for the Games We Play`;
+
+export const DEFAULT_OG_IMAGE = {
+  url: "/opengraph-image",
+  width: OG_IMAGE_SIZE.width,
+  height: OG_IMAGE_SIZE.height,
+  alt: OG_IMAGE_ALT,
+  type: OG_IMAGE_CONTENT_TYPE,
+} as const;
+
+export const DEFAULT_TWITTER_IMAGE = {
+  url: "/twitter-image",
+  width: OG_IMAGE_SIZE.width,
+  height: OG_IMAGE_SIZE.height,
+  alt: OG_IMAGE_ALT,
+  type: OG_IMAGE_CONTENT_TYPE,
+} as const;
 
 export const siteViewport: Viewport = {
   themeColor: OG_THEME_COLOR,
@@ -48,11 +69,13 @@ export function buildAddonMetadata(params: {
       title: params.title,
       description: params.description,
       url: `/addons/${params.slug}`,
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: params.title,
       description: params.description,
+      images: [DEFAULT_TWITTER_IMAGE],
     },
   };
 }
@@ -72,12 +95,14 @@ export function buildGuideMetadata(params: {
       title: params.title,
       description: params.description,
       url: `/guides/${params.slug}`,
+      images: [DEFAULT_OG_IMAGE],
       ...(params.updatedAt ? { modifiedTime: params.updatedAt } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: params.title,
       description: params.description,
+      images: [DEFAULT_TWITTER_IMAGE],
     },
   };
 }
