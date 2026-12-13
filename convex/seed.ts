@@ -1,5 +1,9 @@
 import { internalMutation } from "./_generated/server";
 import { PUBLISHED_PORTALS_GUIDE } from "./lib/portalsGuide";
+import {
+  PUBLISHED_VIDEO_GUIDES_BATCH_1,
+  PUBLISHED_VIDEO_NOTES_BATCH_1,
+} from "./lib/videoGuidesBatch1";
 
 export const seedInitialData = internalMutation({
   args: {},
@@ -244,76 +248,31 @@ Download links, commands, and release notes will appear here once it launches. W
       });
     }
 
-    const existingDungeonGuide = await ctx.db
-      .query("guides")
-      .withIndex("by_slug", (q) => q.eq("slug", "wow-forever-dungeons-overview"))
-      .unique();
+    const publishedGuides = [
+      PUBLISHED_PORTALS_GUIDE,
+      ...PUBLISHED_VIDEO_GUIDES_BATCH_1,
+    ];
 
-    if (!existingDungeonGuide) {
-      await ctx.db.insert("guides", {
-        slug: "wow-forever-dungeons-overview",
-        title: "DRAFT: Every New WoW Forever Dungeon Side by Side",
-        game: "wow-forever",
-        summary:
-          "Draft placeholder written guide paired with the Wooty dungeon overview video. Full boss notes and drop tables to be added from the video script.",
-        topic: "Dungeons",
-        draft: true,
-        updatedAt: "2026-12-13",
-        author: "Wooty Team (Draft)",
-        readingTime: "Draft · placeholder",
-        videoId: "ibn3bfULyn4",
-        relatedAddonSlugs: [],
-        todos: [
-          "TODO: Write the full dungeon comparison from the video script for ibn3bfULyn4.",
-          "TODO: Add verified level ranges, boss summaries, and set-piece drop tables.",
-          "TODO: Link related dungeon videos (such as Blackmaw Hold and Shaper's Terrace).",
-        ],
-        bodyMarkdown: `> **DRAFT PLACEHOLDER:** This is a starter guide demonstrating video-and-guide pairing on \`wootywoot.com\`. No unverified boss mechanics, level numbers, or loot tables have been invented here.
+    for (const guide of publishedGuides) {
+      const existingGuide = await ctx.db
+        .query("guides")
+        .withIndex("by_slug", (q) => q.eq("slug", guide.slug))
+        .unique();
 
-## Watch the paired video
-
-The full side-by-side breakdown is embedded at the top of this page (**Every New WoW Forever Dungeon Side by Side: Levels, Bosses & What Drops**).
-
-## Planned guide sections \`[TODO]\`
-
-- **\`[TODO]\` Dungeon comparison table:** level bracket, location, boss count, and notable quests for each new WoW Forever dungeon.
-- **\`[TODO]\` Full set piece drop tracker:** which bosses drop each piece of the new dungeon sets.
-- **\`[TODO]\` Party prep checklist:** consumables, key/attunement notes, and travel tips (including calling a mage with \`/wooty\`).
-
-## Why written guides pair with every long video
-
-Each long video on \`wootywoot.com\` can link straight to a written guide like this one so players can skim boss drops and checklists on a second monitor while playing WoW Forever.`,
-      });
+      if (!existingGuide) {
+        await ctx.db.insert("guides", guide);
+      }
     }
 
-    const existingPortalsGuide = await ctx.db
-      .query("guides")
-      .withIndex("by_slug", (q) =>
-        q.eq("slug", "selling-portals-with-wooty-portals"),
-      )
-      .unique();
+    for (const videoNote of PUBLISHED_VIDEO_NOTES_BATCH_1) {
+      const existingVideoNote = await ctx.db
+        .query("videoNotes")
+        .withIndex("by_videoId", (q) => q.eq("videoId", videoNote.videoId))
+        .unique();
 
-    if (!existingPortalsGuide) {
-      await ctx.db.insert("guides", PUBLISHED_PORTALS_GUIDE);
-    }
-
-    const existingVideoNote = await ctx.db
-      .query("videoNotes")
-      .withIndex("by_videoId", (q) => q.eq("videoId", "ibn3bfULyn4"))
-      .unique();
-
-    if (!existingVideoNote) {
-      await ctx.db.insert("videoNotes", {
-        videoId: "ibn3bfULyn4",
-        game: "wow-forever",
-        summary:
-          "Draft placeholder note pairing this video with the WoW Forever Dungeons Overview draft guide. Replace with a 150–300 word written summary from the video script.",
-        guideSlug: "wow-forever-dungeons-overview",
-        addonSlug: undefined,
-        draft: true,
-        bodyMarkdown:
-          "Per-video notes attach a written summary, game override, and paired guide to any YouTube upload directly from the admin panel.",
-      });
+      if (!existingVideoNote) {
+        await ctx.db.insert("videoNotes", videoNote);
+      }
     }
 
     const defaultResources = [

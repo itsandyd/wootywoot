@@ -1,6 +1,10 @@
 import { internalMutation } from "./_generated/server";
 import { PUBLISHED_PORTALS_GUIDE } from "./lib/portalsGuide";
 import {
+  PUBLISHED_VIDEO_GUIDES_BATCH_1,
+  PUBLISHED_VIDEO_NOTES_BATCH_1,
+} from "./lib/videoGuidesBatch1";
+import {
   sanitizePublicCredits,
   sanitizePublicHighlights,
 } from "./lib/visibility";
@@ -147,5 +151,83 @@ export const batch2PublishPortalsGuide = internalMutation({
       action: "inserted" as const,
       slug: PUBLISHED_PORTALS_GUIDE.slug,
     };
+  },
+});
+
+/**
+ * Batch 3 migration: publishes the 4 video-derived evergreen guides
+ * (`wow-forever-dungeons-overview`, `wow-forever-hunter-guide`,
+ * `blackmaw-hold-dungeon-guide`, `shapers-terrace-prep-guide`) and their 4
+ * companion `videoNotes` rows.
+ *
+ * Idempotent and non-destructive:
+ * - Upserts ONLY these 4 guides and 4 companion videoNotes.
+ * - Zero `ctx.db.delete(...)` calls.
+ * - Zero user record changes.
+ * - Leaves `selling-portals-with-wooty-portals` untouched.
+ *
+ * Run against dev:  bunx convex run migrations:batch3PublishVideoGuides
+ * Run against prod: bunx convex run --prod migrations:batch3PublishVideoGuides
+ */
+export const batch3PublishVideoGuides = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const guides: Array<{ slug: string; action: "patched" | "inserted" }> = [];
+    const videoNotes: Array<{
+      videoId: string;
+      action: "patched" | "inserted";
+    }> = [];
+
+    for (const guide of PUBLISHED_VIDEO_GUIDES_BATCH_1) {
+      const existing = await ctx.db
+        .query("guides")
+        .withIndex("by_slug", (q) => q.eq("slug", guide.slug))
+        .unique();
+
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          title: guide.title,
+          game: guide.game,
+          summary: guide.summary,
+          topic: guide.topic,
+          draft: guide.draft,
+          updatedAt: guide.updatedAt,
+          author: guide.author,
+          readingTime: guide.readingTime,
+          videoId: guide.videoId,
+          relatedAddonSlugs: guide.relatedAddonSlugs,
+          todos: guide.todos,
+          bodyMarkdown: guide.bodyMarkdown,
+        });
+        guides.push({ slug: guide.slug, action: "patched" });
+      } else {
+        await ctx.db.insert("guides", guide);
+        guides.push({ slug: guide.slug, action: "inserted" });
+      }
+    }
+
+    for (const note of PUBLISHED_VIDEO_NOTES_BATCH_1) {
+      const existing = await ctx.db
+        .query("videoNotes")
+        .withIndex("by_videoId", (q) => q.eq("videoId", note.videoId))
+        .unique();
+
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          game: note.game,
+          summary: note.summary,
+          guideSlug: note.guideSlug,
+          addonSlug: note.addonSlug,
+          draft: note.draft,
+          bodyMarkdown: note.bodyMarkdown,
+        });
+        videoNotes.push({ videoId: note.videoId, action: "patched" });
+      } else {
+        await ctx.db.insert("videoNotes", note);
+        videoNotes.push({ videoId: note.videoId, action: "inserted" });
+      }
+    }
+
+    return { guides, videoNotes };
   },
 });

@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { siteConfig } from "../site.config";
 import {
   classifyVideoTopics,
@@ -26,6 +28,11 @@ import {
   stripPublicTodosList,
 } from "../convex/lib/visibility";
 import { PUBLISHED_PORTALS_GUIDE } from "../convex/lib/portalsGuide";
+import {
+  PUBLISHED_VIDEO_GUIDES_BATCH_1,
+  PUBLISHED_VIDEO_NOTES_BATCH_1,
+} from "../convex/lib/videoGuidesBatch1";
+import { buildGuideMetadata } from "../src/lib/metadata";
 import {
   formatAddonSeoTitle,
   formatVideoSeoTitle,
@@ -186,12 +193,26 @@ describe("Draft visibility & public copy sanitization", () => {
     expect(source.todos).toHaveLength(2);
   });
 
-  test("public MDX content loaders expose published guides while hiding drafts and draft video notes", () => {
-    // Public calls show only published guides and hide drafts
-    const publicGuides = getAllGuides();
-    expect(publicGuides.map((g) => g.frontmatter.slug)).toEqual([
+  test("public MDX content loaders expose all 5 published guides and 4 companion video notes cleanly", () => {
+    const expectedSlugs = [
+      "blackmaw-hold-dungeon-guide",
       "selling-portals-with-wooty-portals",
+      "shapers-terrace-prep-guide",
+      "wow-forever-dungeons-overview",
+      "wow-forever-hunter-guide",
+    ];
+    const validTopics = new Set([
+      "Add-ons",
+      "Dungeons",
+      "Classes",
+      "Leveling",
+      "PvP",
     ]);
+
+    const publicGuides = getAllGuides();
+    expect(publicGuides.map((g) => g.frontmatter.slug).sort()).toEqual(
+      expectedSlugs,
+    );
 
     const portalsGuide = getGuideBySlug("selling-portals-with-wooty-portals");
     expect(portalsGuide).not.toBeNull();
@@ -203,11 +224,7 @@ describe("Draft visibility & public copy sanitization", () => {
     expect(portalsGuide?.frontmatter.videoId).toBeNull();
     expect(portalsGuide?.frontmatter.todos).toEqual([]);
 
-    const portalsSerialized = `${portalsGuide?.frontmatter.title}\n${portalsGuide?.frontmatter.summary}\n${portalsGuide?.content}`;
-    expect(portalsSerialized).not.toMatch(/\b(TODO|TBD|draft|placeholder|GFG)\b/i);
-    expect(portalsSerialized.toLowerCase()).not.toContain("guides for gamers");
-
-    // Convex seed/migration guide stays in sync with MDX and free of placeholder text
+    // Convex seed/migration portals guide stays in sync with MDX
     expect(PUBLISHED_PORTALS_GUIDE.slug).toBe(
       "selling-portals-with-wooty-portals",
     );
@@ -215,30 +232,116 @@ describe("Draft visibility & public copy sanitization", () => {
     expect(PUBLISHED_PORTALS_GUIDE.title).toBe(portalsGuide!.frontmatter.title);
     expect(PUBLISHED_PORTALS_GUIDE.author).toBe("Wooty");
     expect(PUBLISHED_PORTALS_GUIDE.videoId).toBeUndefined();
-    expect(PUBLISHED_PORTALS_GUIDE.bodyMarkdown).not.toMatch(
-      /\b(TODO|TBD|draft|placeholder|GFG)\b/i,
+
+    // Every published guide passes metadata, canonical, topic, and clean-copy checks
+    for (const guide of publicGuides) {
+      const fm = guide.frontmatter;
+      expect(fm.draft).toBe(false);
+      expect(fm.author).toBe("Wooty");
+      expect(fm.game).toBe("wow-forever");
+      expect(validTopics.has(fm.topic)).toBe(true);
+      expect(fm.readingTime).toMatch(/^\d+\s+min\s+read$/);
+      expect(fm.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(fm.todos).toEqual([]);
+
+      const meta = buildGuideMetadata({
+        slug: fm.slug,
+        title: fm.title,
+        description: fm.summary,
+        updatedAt: fm.updatedAt,
+      });
+      expect(meta.alternates?.canonical).toBe(`/guides/${fm.slug}`);
+
+      const serialized = `${fm.title}\n${fm.summary}\n${fm.readingTime}\n${guide.content}`;
+      expect(serialized).not.toMatch(
+        /\b(TODO|TBD|draft|placeholder|GFG|owl)\b/i,
+      );
+      expect(serialized.toLowerCase()).not.toContain("guides for gamers");
+    }
+
+    // All 4 video-derived guides stay in exact sync between MDX and Convex seed/migration payloads
+    expect(PUBLISHED_VIDEO_GUIDES_BATCH_1).toHaveLength(4);
+    const expectedVideoPairings: Record<
+      string,
+      { videoId: string; topic: "Dungeons" | "Classes" }
+    > = {
+      "wow-forever-dungeons-overview": { videoId: "ibn3bfULyn4", topic: "Dungeons" },
+      "wow-forever-hunter-guide": { videoId: "okiF5Nk2yKA", topic: "Classes" },
+      "blackmaw-hold-dungeon-guide": { videoId: "jFmMSxIntDc", topic: "Dungeons" },
+      "shapers-terrace-prep-guide": { videoId: "cAn7RA1ir1o", topic: "Dungeons" },
+    };
+
+    for (const seedGuide of PUBLISHED_VIDEO_GUIDES_BATCH_1) {
+      const expected = expectedVideoPairings[seedGuide.slug];
+      expect(expected).toBeDefined();
+      expect(seedGuide.videoId).toBe(expected.videoId);
+      expect(seedGuide.topic).toBe(expected.topic);
+      expect(seedGuide.draft).toBe(false);
+      expect(seedGuide.author).toBe("Wooty");
+      expect(seedGuide.game).toBe("wow-forever");
+      expect(seedGuide.todos).toEqual([]);
+
+      const mdxGuide = getGuideBySlug(seedGuide.slug);
+      expect(mdxGuide).not.toBeNull();
+      expect(mdxGuide!.frontmatter.title).toBe(seedGuide.title);
+      expect(mdxGuide!.frontmatter.summary).toBe(seedGuide.summary);
+      expect(mdxGuide!.frontmatter.topic).toBe(seedGuide.topic);
+      expect(mdxGuide!.frontmatter.videoId).toBe(seedGuide.videoId);
+      expect(mdxGuide!.frontmatter.readingTime).toBe(seedGuide.readingTime);
+      expect(mdxGuide!.frontmatter.updatedAt).toBe(seedGuide.updatedAt);
+      expect(mdxGuide!.content.trim()).toBe(seedGuide.bodyMarkdown.trim());
+    }
+
+    // All 4 companion video notes load publicly and pair bidirectionally with their guides
+    const publicVideoNotes = getAllVideoNotes();
+    expect(publicVideoNotes).toHaveLength(4);
+    expect(PUBLISHED_VIDEO_NOTES_BATCH_1).toHaveLength(4);
+
+    for (const seedNote of PUBLISHED_VIDEO_NOTES_BATCH_1) {
+      expect(seedNote.draft).toBe(false);
+      expect(seedNote.game).toBe("wow-forever");
+
+      const mdxNote = getVideoNoteById(seedNote.videoId);
+      expect(mdxNote).not.toBeNull();
+      expect(mdxNote!.frontmatter.draft).toBe(false);
+      expect(mdxNote!.frontmatter.game).toBe("wow-forever");
+      expect(mdxNote!.frontmatter.summary).toBe(seedNote.summary);
+      expect(mdxNote!.frontmatter.guideSlug).toBe(seedNote.guideSlug);
+      expect(mdxNote!.content.trim()).toBe(seedNote.bodyMarkdown.trim());
+
+      const pairedGuide = getGuideBySlug(seedNote.guideSlug);
+      expect(pairedGuide).not.toBeNull();
+      expect(pairedGuide!.frontmatter.videoId).toBe(seedNote.videoId);
+
+      const noteSerialized = `${seedNote.summary}\n${seedNote.bodyMarkdown}`;
+      expect(noteSerialized).not.toMatch(
+        /\b(TODO|TBD|draft|placeholder|GFG|owl)\b/i,
+      );
+      expect(noteSerialized.toLowerCase()).not.toContain("guides for gamers");
+    }
+
+    // Shaper's Terrace fact-check guard: never reintroduce the disputed "Howling Blast" spell
+    const shapers = getGuideBySlug("shapers-terrace-prep-guide");
+    expect(shapers?.content).not.toMatch(/howling blast/i);
+  });
+
+  test("batch3PublishVideoGuides migration is non-destructive and scoped only to the 4 video guides and 4 videoNotes", () => {
+    const migrationsSource = readFileSync(
+      path.join(process.cwd(), "convex/migrations.ts"),
+      "utf8",
     );
-
-    // Draft guide and draft video note remain hidden publicly
-    expect(getGuideBySlug("wow-forever-dungeons-overview")).toBeNull();
-    expect(getAllVideoNotes()).toEqual([]);
-    expect(getVideoNoteById("ibn3bfULyn4")).toBeNull();
-
-    // Admin/internal calls with includeDrafts: true can still read drafts
-    const allGuides = getAllGuides({ includeDrafts: true });
-    expect(allGuides.length).toBeGreaterThanOrEqual(2);
-    const dungeonDraft = getGuideBySlug("wow-forever-dungeons-overview", {
-      includeDrafts: true,
-    });
-    expect(dungeonDraft?.frontmatter.draft).toBe(true);
-    expect(dungeonDraft?.frontmatter.game).toBe("wow-forever");
-
-    const draftNote = getVideoNoteById("ibn3bfULyn4", { includeDrafts: true });
-    expect(draftNote?.frontmatter.draft).toBe(true);
-    expect(draftNote?.frontmatter.game).toBe("wow-forever");
-    expect(draftNote?.frontmatter.guideSlug).toBe(
-      "wow-forever-dungeons-overview",
+    const batch3Start = migrationsSource.indexOf(
+      "export const batch3PublishVideoGuides",
     );
+    expect(batch3Start).toBeGreaterThan(-1);
+    const batch3Body = migrationsSource.slice(batch3Start);
+
+    expect(batch3Body).not.toContain("ctx.db.delete");
+    expect(batch3Body).not.toContain('"users"');
+    expect(batch3Body).not.toContain("PUBLISHED_PORTALS_GUIDE");
+    expect(batch3Body).not.toContain("selling-portals-with-wooty-portals");
+    expect(batch3Body).toContain("PUBLISHED_VIDEO_GUIDES_BATCH_1");
+    expect(batch3Body).toContain("PUBLISHED_VIDEO_NOTES_BATCH_1");
   });
 });
 
