@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import { useConvexEnabled } from "@/components/Providers";
+import { getConvexErrorMessage } from "@/lib/convex-error";
 
 type AdminTab = "games" | "addons" | "guides" | "resources" | "submissions";
 
@@ -137,7 +138,7 @@ function AdminClientInner() {
       await fn();
       setNotice(label);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Action failed.");
+      setError(getConvexErrorMessage(err, "Action failed."));
     }
   }
 

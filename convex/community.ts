@@ -1,10 +1,22 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import {
   getCurrentUserRecord,
   requireAdmin,
   requireUser,
 } from "./lib/auth";
+import {
+  BOOKMARK_MAX_COUNT,
+  COMMENT_HOURLY_WINDOW_MS,
+  SUBMISSION_DAILY_WINDOW_MS,
+  SUBMISSION_MAX_PENDING,
+  checkBookmarkLimit,
+  checkCommentRateLimit,
+  checkSubmissionRateLimit,
+  validateBookmarkInput,
+  validateCommentInput,
+  validateSubmissionInput,
+} from "./lib/rateLimit";
 
 export const listMyBookmarks = query({
   args: {},
@@ -16,7 +28,7 @@ export const listMyBookmarks = query({
       .query("bookmarks")
       .withIndex("by_user", (q) => q.eq("userId", user._id))
       .order("desc")
-      .take(100);
+      .take(BOOKMARK_MAX_COUNT);
   },
 });
 
@@ -63,13 +75,22 @@ export const toggleBookmark = mutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
 
+    const validated = validateBookmarkInput({
+      itemSlug: args.itemSlug,
+      itemTitle: args.itemTitle,
+      itemGame: args.itemGame,
+    });
+    if (!validated.ok) {
+      throw new ConvexError(validated.error);
+    }
+
     const existing = await ctx.db
       .query("bookmarks")
       .withIndex("by_user_item", (q) =>
         q
           .eq("userId", user._id)
           .eq("itemType", args.itemType)
-          .eq("itemSlug", args.itemSlug),
+          .eq("itemSlug", validated.value.itemSlug),
       )
       .unique();
 
@@ -78,12 +99,28 @@ export const toggleBookmark = mutation({
       return { saved: false };
     }
 
+    const isAdmin = user.role === "admin";
+    if (!isAdmin) {
+      const existingBookmarks = await ctx.db
+        .query("bookmarks")
+        .withIndex("by_user", (q) => q.eq("userId", user._id))
+        .take(BOOKMARK_MAX_COUNT);
+
+      const capCheck = checkBookmarkLimit({
+        isAdmin,
+        currentCount: existingBookmarks.length,
+      });
+      if (!capCheck.ok) {
+        throw new ConvexError(capCheck.error);
+      }
+    }
+
     await ctx.db.insert("bookmarks", {
       userId: user._id,
       itemType: args.itemType,
-      itemSlug: args.itemSlug,
-      itemTitle: args.itemTitle.trim(),
-      itemGame: args.itemGame?.trim() || undefined,
+      itemSlug: validated.value.itemSlug,
+      itemTitle: validated.value.itemTitle,
+      itemGame: validated.value.itemGame,
       createdAt: Date.now(),
     });
 
@@ -123,9 +160,36 @@ export const addComment = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
-    const trimmed = args.body.trim();
-    if (trimmed.length < 1 || trimmed.length > 1000) {
-      throw new Error("Comment must be between 1 and 1000 characters.");
+
+    const validated = validateCommentInput({
+      targetSlug: args.targetSlug,
+      body: args.body,
+    });
+    if (!validated.ok) {
+      throw new ConvexError(validated.error);
+    }
+
+    const now = Date.now();
+    const recentComments = await ctx.db
+      .query("comments")
+      .withIndex("by_user_createdAt", (q) =>
+        q
+          .eq("userId", user._id)
+          .gte("createdAt", now - COMMENT_HOURLY_WINDOW_MS),
+      )
+      .order("desc")
+      .take(25);
+
+    const limitCheck = checkCommentRateLimit({
+      isAdmin: user.role === "admin",
+      now,
+      targetType: args.targetType,
+      targetSlug: validated.value.targetSlug,
+      body: validated.value.body,
+      recentComments,
+    });
+    if (!limitCheck.ok) {
+      throw new ConvexError(limitCheck.error);
     }
 
     return await ctx.db.insert("comments", {
@@ -133,9 +197,9 @@ export const addComment = mutation({
       authorName: user.name,
       authorImageUrl: user.imageUrl,
       targetType: args.targetType,
-      targetSlug: args.targetSlug,
-      body: trimmed,
-      createdAt: Date.now(),
+      targetSlug: validated.value.targetSlug,
+      body: validated.value.body,
+      createdAt: now,
     });
   },
 });
@@ -148,7 +212,7 @@ export const removeComment = mutation({
     if (!comment) return;
 
     if (comment.userId !== user._id && user.role !== "admin") {
-      throw new Error("You can only remove your own comments.");
+      throw new ConvexError("You can only remove your own comments.");
     }
 
     await ctx.db.delete(args.commentId);
@@ -169,25 +233,56 @@ export const submitItem = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
-    const title = args.title.trim();
-    const description = args.description.trim();
 
-    if (title.length < 2 || title.length > 120) {
-      throw new Error("Title must be between 2 and 120 characters.");
-    }
-    if (description.length < 10 || description.length > 1500) {
-      throw new Error("Description must be between 10 and 1500 characters.");
+    const validated = validateSubmissionInput({
+      title: args.title,
+      game: args.game,
+      url: args.url,
+      description: args.description,
+    });
+    if (!validated.ok) {
+      throw new ConvexError(validated.error);
     }
 
     const now = Date.now();
+    const [recentSubmissions, pendingSubmissions] = await Promise.all([
+      ctx.db
+        .query("submissions")
+        .withIndex("by_user", (q) =>
+          q
+            .eq("userId", user._id)
+            .gte("createdAt", now - SUBMISSION_DAILY_WINDOW_MS),
+        )
+        .order("desc")
+        .take(20),
+      ctx.db
+        .query("submissions")
+        .withIndex("by_user_status", (q) =>
+          q.eq("userId", user._id).eq("status", "pending"),
+        )
+        .take(SUBMISSION_MAX_PENDING + 20),
+    ]);
+
+    const limitCheck = checkSubmissionRateLimit({
+      isAdmin: user.role === "admin",
+      now,
+      kind: args.kind,
+      title: validated.value.title,
+      recentSubmissions,
+      pendingSubmissions,
+    });
+    if (!limitCheck.ok) {
+      throw new ConvexError(limitCheck.error);
+    }
+
     return await ctx.db.insert("submissions", {
       userId: user._id,
       submitterName: user.name,
       kind: args.kind,
-      title,
-      game: args.game.trim() || "all",
-      url: args.url?.trim() || undefined,
-      description,
+      title: validated.value.title,
+      game: validated.value.game,
+      url: validated.value.url,
+      description: validated.value.description,
       status: "pending",
       reviewNote: undefined,
       createdAt: now,
@@ -245,7 +340,7 @@ export const reviewSubmission = mutation({
     await requireAdmin(ctx);
 
     const item = await ctx.db.get(args.submissionId);
-    if (!item) throw new Error("Submission not found.");
+    if (!item) throw new ConvexError("Submission not found.");
 
     await ctx.db.patch(args.submissionId, {
       status: args.status,

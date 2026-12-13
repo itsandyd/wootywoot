@@ -54,3 +54,20 @@ export function sanitizePublicHighlights(
 ): string[] {
   return highlights.filter((item) => !TODO_PATTERN.test(item));
 }
+
+/**
+ * Empties internal `todos` arrays before returning documents from public queries
+ * so internal TODO notes never appear in HTML or Next.js RSC payloads.
+ */
+export function stripPublicTodos<T extends { todos: string[] }>(doc: T): T {
+  return {
+    ...doc,
+    todos: [],
+  };
+}
+
+export function stripPublicTodosList<T extends { todos: string[] }>(
+  docs: readonly T[],
+): T[] {
+  return docs.map(stripPublicTodos);
+}

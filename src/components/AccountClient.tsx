@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import { useConvexEnabled } from "@/components/Providers";
+import { getConvexErrorMessage } from "@/lib/convex-error";
 
 function itemHref(itemType: string, slug: string): string {
   if (itemType === "video") return `/videos/${slug}`;
@@ -94,7 +95,7 @@ function AccountClientInner() {
       });
       setSavedMsg(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save profile.");
+      setError(getConvexErrorMessage(err, "Could not save profile."));
     } finally {
       setSaving(false);
     }

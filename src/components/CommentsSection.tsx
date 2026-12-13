@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "convex/react";
 import { MessageCircle, Send, Trash2 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import { useConvexEnabled } from "@/components/Providers";
+import { getConvexErrorMessage } from "@/lib/convex-error";
 
 interface CommentsSectionProps {
   targetType: "video" | "guide" | "addon";
@@ -49,7 +50,7 @@ function CommentsSectionInner({
       await addComment({ targetType, targetSlug, body: trimmed });
       setBody("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not post comment.");
+      setError(getConvexErrorMessage(err, "Could not post comment."));
     } finally {
       setSubmitting(false);
     }
@@ -85,7 +86,14 @@ function CommentsSectionInner({
             aria-label="Write a comment"
             className="w-full rounded-xl border border-line bg-surface-2 p-3 text-sm text-ink placeholder:text-muted focus:border-purple focus:outline-none"
           />
-          {error && <p className="text-xs font-semibold text-warn">{error}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-xs font-semibold text-warn"
+            >
+              {error}
+            </p>
+          )}
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-muted">
               Posting as <strong className="text-ink">{me?.name ?? "..."}</strong>

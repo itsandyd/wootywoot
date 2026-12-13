@@ -8,6 +8,7 @@ import { CheckCircle2, Send } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import type { GameConfig } from "@/site.config";
 import { useConvexEnabled } from "@/components/Providers";
+import { getConvexErrorMessage } from "@/lib/convex-error";
 
 interface CommunitySubmitFormProps {
   games: readonly GameConfig[];
@@ -70,7 +71,7 @@ function CommunitySubmitFormInner({
       setDescription("");
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit item.");
+      setError(getConvexErrorMessage(err, "Could not submit item."));
     } finally {
       setBusy(false);
     }
@@ -117,6 +118,7 @@ function CommunitySubmitFormInner({
           <input
             type="text"
             required
+            maxLength={120}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Wooty Lockpicking or Interactive Map"
@@ -128,6 +130,7 @@ function CommunitySubmitFormInner({
           <span>Link (CurseForge, GitHub, or URL — optional)</span>
           <input
             type="url"
+            maxLength={500}
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://..."
@@ -141,6 +144,7 @@ function CommunitySubmitFormInner({
         <textarea
           required
           rows={3}
+          maxLength={1500}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Short summary, credit line, and any notes for Andrew..."
@@ -148,7 +152,14 @@ function CommunitySubmitFormInner({
         />
       </label>
 
-      {error && <p className="text-xs font-semibold text-warn">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-xs font-semibold text-warn"
+        >
+          {error}
+        </p>
+      )}
 
       {submitted && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-good/40 bg-good/10 p-3 text-xs text-ink">

@@ -165,7 +165,7 @@ function mapConvexAddon(
       highlights: doc.highlights,
       commands: doc.commands,
       fallbackChangelog: doc.fallbackChangelog,
-      todos: doc.todos,
+      todos: [],
       relatedGuideSlugs: doc.relatedGuideSlugs,
       relatedVideoIds: doc.relatedVideoIds,
       order: doc.order,
@@ -206,9 +206,29 @@ function mapConvexGuide(
       readingTime: doc.readingTime,
       videoId: doc.videoId ?? null,
       relatedAddonSlugs: doc.relatedAddonSlugs,
-      todos: doc.todos,
+      todos: [],
     },
     content: doc.bodyMarkdown,
+  };
+}
+
+function stripLocalAddonTodos(doc: AddonDoc): AddonDoc {
+  return {
+    ...doc,
+    frontmatter: {
+      ...doc.frontmatter,
+      todos: [],
+    },
+  };
+}
+
+function stripLocalGuideTodos(doc: GuideDoc): GuideDoc {
+  return {
+    ...doc,
+    frontmatter: {
+      ...doc.frontmatter,
+      todos: [],
+    },
   };
 }
 
@@ -239,7 +259,7 @@ export async function getAddonsData(): Promise<AddonDoc[]> {
       // Fall back to MDX files
     }
   }
-  return getLocalAddons();
+  return getLocalAddons().map(stripLocalAddonTodos);
 }
 
 export async function getAddonDataBySlug(
@@ -253,7 +273,8 @@ export async function getAddonDataBySlug(
       // Fall back to MDX files
     }
   }
-  return getLocalAddonBySlug(slug);
+  const local = getLocalAddonBySlug(slug);
+  return local ? stripLocalAddonTodos(local) : null;
 }
 
 export async function getGuidesData(): Promise<GuideDoc[]> {
@@ -265,7 +286,7 @@ export async function getGuidesData(): Promise<GuideDoc[]> {
       // Fall back to MDX files
     }
   }
-  return getLocalGuides();
+  return getLocalGuides().map(stripLocalGuideTodos);
 }
 
 export async function getGuideDataBySlug(
@@ -279,7 +300,8 @@ export async function getGuideDataBySlug(
       // Fall back to MDX files
     }
   }
-  return getLocalGuideBySlug(slug);
+  const local = getLocalGuideBySlug(slug);
+  return local ? stripLocalGuideTodos(local) : null;
 }
 
 export async function getVideoNotesData(): Promise<VideoNoteDoc[]> {

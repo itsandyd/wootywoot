@@ -1,13 +1,18 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireAdmin } from "./lib/auth";
-import { filterPublished, isPublished } from "./lib/visibility";
+import {
+  filterPublished,
+  isPublished,
+  stripPublicTodos,
+  stripPublicTodosList,
+} from "./lib/visibility";
 
 export const listAddons = query({
   args: {},
   handler: async (ctx) => {
     const rows = await ctx.db.query("addons").withIndex("by_order").take(100);
-    return filterPublished(rows);
+    return stripPublicTodosList(filterPublished(rows));
   },
 });
 
@@ -26,7 +31,7 @@ export const getAddonBySlug = query({
       .query("addons")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .unique();
-    return isPublished(doc) ? doc : null;
+    return isPublished(doc) ? stripPublicTodos(doc) : null;
   },
 });
 
@@ -146,11 +151,12 @@ export const upsertAddon = mutation({
 export const listGuides = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db
+    const rows = await ctx.db
       .query("guides")
       .withIndex("by_draft_updatedAt", (q) => q.eq("draft", false))
       .order("desc")
       .take(200);
+    return stripPublicTodosList(rows);
   },
 });
 
@@ -173,7 +179,7 @@ export const getGuideBySlug = query({
       .query("guides")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .unique();
-    return isPublished(doc) ? doc : null;
+    return isPublished(doc) ? stripPublicTodos(doc) : null;
   },
 });
 
