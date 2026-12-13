@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  AlertCircle,
   ArrowLeft,
   Calendar,
-  FileEdit,
   Puzzle,
   User,
 } from "lucide-react";
@@ -98,27 +96,6 @@ export default async function GuideDetailPage({
         <span>Back to all guides</span>
       </Link>
 
-      {fm.draft && (
-        <div
-          role="note"
-          className="flex items-start gap-3 rounded-2xl border-2 border-warn/50 bg-warn/12 p-4 text-sm"
-        >
-          <FileEdit
-            className="mt-0.5 h-5 w-5 shrink-0 text-warn"
-            aria-hidden="true"
-          />
-          <div>
-            <p className="font-display font-bold text-warn">
-              Draft placeholder guide
-            </p>
-            <p className="mt-0.5 text-muted">
-              This guide is currently a starter draft. Open <code>[TODO]</code>{" "}
-              sections will be filled in as full write-ups are published.
-            </p>
-          </div>
-        </div>
-      )}
-
       <header className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -193,20 +170,6 @@ export default async function GuideDetailPage({
               </Link>
             ))}
           </div>
-        </section>
-      )}
-
-      {fm.todos.length > 0 && (
-        <section className="rounded-2xl border border-warn/40 bg-warn/10 p-5">
-          <div className="flex items-center gap-2 text-warn">
-            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold">Open TODOs for this guide</h2>
-          </div>
-          <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-xs text-muted">
-            {fm.todos.map((todo) => (
-              <li key={todo}>{todo}</li>
-            ))}
-          </ul>
         </section>
       )}
 

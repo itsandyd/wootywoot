@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, CheckCircle2, Palette } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Palette } from "lucide-react";
 import {
   WootyLockpickingLogo,
   WootyLogo,
@@ -143,26 +143,6 @@ export default function CommunityBuildPage() {
               <span>{tip}</span>
             </li>
           ))}
-        </ul>
-      </section>
-
-      <section className="rounded-2xl border border-warn/40 bg-warn/10 p-5 text-xs text-muted">
-        <div className="flex items-center gap-2 font-bold text-warn">
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Open TODOs for this dev guide</span>
-        </div>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>
-            TODO: Add downloadable SVG + 64×64 TGA logo kit zip once Andrew
-            approves publishing the template assets.
-          </li>
-          <li>
-            TODO: Link an MIT starter add-on template repository once created.
-          </li>
-          <li>
-            TODO: Add Andrew&apos;s finalized community listing policy (Plan
-            Decision #6).
-          </li>
         </ul>
       </section>
     </div>

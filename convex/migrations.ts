@@ -1,0 +1,103 @@
+import { internalMutation } from "./_generated/server";
+import {
+  sanitizePublicCredits,
+  sanitizePublicHighlights,
+} from "./lib/visibility";
+
+/**
+ * Batch 1 migration: removes visible TODO / placeholder copy from existing
+ * Convex rows and updates the site persona & YouTube handle URL while
+ * preserving internal `todos` arrays for `/admin`.
+ *
+ * Run against dev:  bunx convex run migrations:batch1CleanPublicCopy
+ * Run against prod: bunx convex run --prod migrations:batch1CleanPublicCopy
+ */
+export const batch1CleanPublicCopy = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const updated: string[] = [];
+
+    const settings = await ctx.db
+      .query("siteSettings")
+      .withIndex("by_key", (q) => q.eq("key", "main"))
+      .unique();
+
+    if (settings) {
+      await ctx.db.patch(settings._id, {
+        heroHeadline: "Hey, I'm Wooty from WootyWoot.com.",
+        heroSubtitle:
+          "Watch WootyWoot (@itswootywoot) on YouTube, grab open-source Wooty add-ons, and hang out with the community for whatever we're playing next.",
+        youtubeChannelUrl: "https://www.youtube.com/@itswootywoot",
+        updatedAt: Date.now(),
+      });
+      updated.push("siteSettings:main");
+    }
+
+    const portals = await ctx.db
+      .query("addons")
+      .withIndex("by_slug", (q) => q.eq("slug", "wooty-portals"))
+      .unique();
+
+    if (portals) {
+      await ctx.db.patch(portals._id, {
+        credits: sanitizePublicCredits(portals.credits),
+        highlights: sanitizePublicHighlights(portals.highlights),
+      });
+      updated.push("addons:wooty-portals");
+    }
+
+    const lockpicking = await ctx.db
+      .query("addons")
+      .withIndex("by_slug", (q) => q.eq("slug", "wooty-lockpicking"))
+      .unique();
+
+    if (lockpicking) {
+      const cleanedBody = lockpicking.bodyMarkdown.includes(
+        "What is still needed before launch",
+      )
+        ? `## Coming soon
+
+**Wooty Lockpicking** is a community-made rogue lockbox tracker created by **LJay**. It has its own Wooty family mark — the steel radial gradient and gold padlock \`W\` — and its own channel in the Wooty Discord (\`#wooty-lockpicking\`).
+
+Download links, commands, and release notes will appear here once it launches. Want updates or want to test it early? Hop into the **Wooty Discord** and check \`#wooty-lockpicking\`.`
+        : lockpicking.bodyMarkdown;
+
+      await ctx.db.patch(lockpicking._id, {
+        credits: sanitizePublicCredits(lockpicking.credits),
+        highlights: sanitizePublicHighlights(lockpicking.highlights),
+        bodyMarkdown: cleanedBody,
+      });
+      updated.push("addons:wooty-lockpicking");
+    }
+
+    const youtubeResource = await ctx.db
+      .query("resources")
+      .withIndex("by_slug", (q) => q.eq("slug", "wooty-youtube"))
+      .unique();
+
+    if (youtubeResource) {
+      await ctx.db.patch(youtubeResource._id, {
+        title: "WootyWoot on YouTube",
+        description:
+          "Full video guides, breakdowns, tips, and Shorts from WootyWoot (@itswootywoot) for the games we play.",
+        href: "https://www.youtube.com/@itswootywoot",
+      });
+      updated.push("resources:wooty-youtube");
+    }
+
+    const portalRefResource = await ctx.db
+      .query("resources")
+      .withIndex("by_slug", (q) => q.eq("slug", "portal-liminal-reference"))
+      .unique();
+
+    if (portalRefResource) {
+      await ctx.db.patch(portalRefResource._id, {
+        description:
+          "Quick-reference portal city list, supported Liminal Passage inns, and Wooty Portals message variable reference (%destination%, %location%, %subzone%).",
+      });
+      updated.push("resources:portal-liminal-reference");
+    }
+
+    return { updated };
+  },
+});

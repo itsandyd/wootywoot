@@ -29,6 +29,7 @@ export default defineSchema({
     game: v.string(),
     tagline: v.string(),
     status: v.union(v.literal("released"), v.literal("coming-soon")),
+    draft: v.optional(v.boolean()),
     official: v.boolean(),
     logo: v.union(
       v.literal("wooty"),
@@ -97,7 +98,8 @@ export default defineSchema({
   })
     .index("by_slug", ["slug"])
     .index("by_game", ["game"])
-    .index("by_updatedAt", ["updatedAt"]),
+    .index("by_updatedAt", ["updatedAt"])
+    .index("by_draft_updatedAt", ["draft", "updatedAt"]),
 
   videoNotes: defineTable({
     videoId: v.string(),

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  AlertCircle,
   ExternalLink,
   Heart,
   MessageSquare,
@@ -11,9 +10,8 @@ import { siteConfig } from "@/site.config";
 import { TrollMascot, WootyLogo } from "@/components/BrandMarks";
 
 export const metadata: Metadata = {
-  title: "About wootywoot.com",
-  description:
-    "Meet Andrew (our friendly troll), learn what 'Wooty woot!' is all about, and see the contributors behind the Wooty add-on family.",
+  title: `About ${siteConfig.brand.displayName}`,
+  description: `Meet ${siteConfig.brand.persona}, learn what 'Wooty woot!' is all about, and see the contributors behind the Wooty add-on family.`,
 };
 
 export default function AboutPage() {
@@ -33,9 +31,19 @@ export default function AboutPage() {
             About {siteConfig.brand.displayName}
           </h1>
           <p className="text-sm text-[#e8dcff] sm:text-base">
-            Built by Andrew — whose character is a <strong>troll</strong> — as
-            one clean home for the Wooty add-on suite, our YouTube videos, and
-            written guides for the games we play.
+            Hey, I&apos;m <strong>{siteConfig.brand.persona}</strong> — and my
+            character is a <strong>troll</strong>. I built this site as one
+            clean home for our{" "}
+            <a
+              href={siteConfig.videosSection.channelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-gold underline underline-offset-2"
+            >
+              {siteConfig.videosSection.shortLabel} ({siteConfig.videosSection.handle})
+            </a>{" "}
+            YouTube videos, the Wooty add-on suite, and written guides for the
+            games we play.
           </p>
         </div>
       </header>
@@ -45,13 +53,21 @@ export default function AboutPage() {
           Why &ldquo;Wooty woot!&rdquo;?
         </h2>
         <p className="text-sm leading-relaxed text-muted sm:text-base">
-          <strong>&ldquo;Wooty woot!&rdquo;</strong> is a cheer — the kind you
+          <strong>&ldquo;Wooty woot!&rdquo;</strong> is a cheer — the kind I
           throw out when a big drop lands or a run goes right. (For the record,
-          Andrew&apos;s character is a <strong className="text-ink">troll</strong>.)
+          my character is a <strong className="text-ink">troll</strong>.)
         </p>
         <p className="text-sm leading-relaxed text-muted sm:text-base">
-          <code>wootywoot.com</code> brings together our YouTube videos,
-          written guides, open-source add-ons, and the{" "}
+          <code>{siteConfig.brand.domain}</code> brings together my{" "}
+          <a
+            href={siteConfig.videosSection.channelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-purple underline underline-offset-2"
+          >
+            {siteConfig.videosSection.shortLabel} YouTube channel
+          </a>
+          , written guides, open-source add-ons, and the{" "}
           <a
             href={siteConfig.community.discordInviteUrl}
             target="_blank"
@@ -72,10 +88,11 @@ export default function AboutPage() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-line bg-surface-2 p-4">
-            <h3 className="font-bold text-ink">Andrew</h3>
+            <h3 className="font-bold text-ink">Wooty (Andrew)</h3>
             <p className="mt-1 text-xs text-muted">
-              Creator of Wooty &amp; host of the{" "}
-              {siteConfig.videosSection.shortLabel} YouTube channel (troll).
+              Creator of {siteConfig.brand.displayName} &amp; host of the{" "}
+              {siteConfig.videosSection.shortLabel} ({siteConfig.videosSection.handle})
+              YouTube channel.
             </p>
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-4">
@@ -90,18 +107,6 @@ export default function AboutPage() {
               Community contributor sharing Wooty Portals ideas and features.
             </p>
           </div>
-        </div>
-
-        <div className="flex items-start gap-2.5 rounded-xl border border-warn/40 bg-warn/10 p-3.5 text-xs text-muted">
-          <AlertCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-warn"
-            aria-hidden="true"
-          />
-          <span>
-            <strong className="text-warn">TODO:</strong> Confirm final
-            contributor credit wording with LJay, Khromium, and Andrew before
-            public launch.
-          </span>
         </div>
       </section>
 
@@ -129,12 +134,12 @@ export default function AboutPage() {
             <span>Wooty Discord</span>
           </a>
           <a
-            href={siteConfig.community.githubProfileUrl}
+            href={siteConfig.community.githubRepoUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="wooty-btn-surface px-4 py-2 text-sm"
           >
-            <span>GitHub</span>
+            <span>Contribute on GitHub</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
           <Link href="/addons" className="wooty-btn-cream px-4 py-2 text-sm">

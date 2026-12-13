@@ -58,4 +58,4 @@ Never commit `.env.local` or any real keys.
 
 ## License
 
-[MIT](LICENSE) © 2026 Guides for Gamers / Wooty
+[MIT](LICENSE) © 2026 WootyWoot

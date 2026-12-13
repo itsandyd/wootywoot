@@ -209,11 +209,6 @@ export default async function VideoDetailPage({
             <section className="wooty-card p-6">
               <div className="mb-2 flex items-center gap-2">
                 <h2 className="text-lg font-bold text-ink">Written summary</h2>
-                {videoNote.frontmatter.draft && (
-                  <span className="rounded-md bg-warn/20 px-2 py-0.5 text-[11px] font-bold text-warn">
-                    DRAFT
-                  </span>
-                )}
               </div>
               <p className="mb-3 text-sm text-muted">
                 {videoNote.frontmatter.summary}

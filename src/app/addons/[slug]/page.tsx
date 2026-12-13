@@ -2,19 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  AlertCircle,
   ArrowLeft,
   BookOpen,
   CheckCircle2,
   Clock,
   Code2,
   ExternalLink,
-  ImageIcon,
   ShieldCheck,
   Terminal,
   Users,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
+import {
+  sanitizePublicCredits,
+  sanitizePublicHighlights,
+} from "../../../../convex/lib/visibility";
 import {
   getAddonDataBySlug,
   getAddonsData,
@@ -79,6 +81,8 @@ export default async function AddonDetailPage({
   if (!doc) notFound();
 
   const { frontmatter: addon, content } = doc;
+  const publicHighlights = sanitizePublicHighlights(addon.highlights);
+  const publicCredits = sanitizePublicCredits(addon.credits);
   const gameName = getGameName(addon.game, siteData.gamesCtx);
   const githubReleases = await fetchGitHubReleases(addon.githubRepo);
   const relatedGuides = (
@@ -177,7 +181,7 @@ export default async function AddonDetailPage({
           ) : (
             <span className="inline-flex items-center gap-2 rounded-xl border-2 border-outline bg-cream/90 px-4 py-2.5 font-display text-sm font-bold text-[#1c1338]">
               <Clock className="h-4 w-4" aria-hidden="true" />
-              CurseForge link TODO (coming soon)
+              Coming soon on CurseForge
             </span>
           )}
 
@@ -233,11 +237,11 @@ export default async function AddonDetailPage({
         {/* Main Column */}
         <div className="space-y-8 lg:col-span-2">
           {/* What it does */}
-          {addon.highlights.length > 0 && (
+          {publicHighlights.length > 0 && (
             <section className="wooty-card p-6">
               <h2 className="text-xl font-bold text-ink">What it does</h2>
               <ul className="mt-4 space-y-2.5">
-                {addon.highlights.map((item) => (
+                {publicHighlights.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-ink">
                     <CheckCircle2
                       className="mt-0.5 h-4 w-4 shrink-0 text-good"
@@ -253,23 +257,6 @@ export default async function AddonDetailPage({
           {/* MDX Details */}
           <section className="wooty-card p-6">
             <MdxContent source={content} />
-          </section>
-
-          {/* Screenshots placeholder (honest TODO) */}
-          <section className="wooty-card p-6">
-            <div className="flex items-center gap-2">
-              <ImageIcon className="h-5 w-5 text-purple" aria-hidden="true" />
-              <h2 className="text-xl font-bold text-ink">Screenshots &amp; GIFs</h2>
-            </div>
-            <div className="mt-4 rounded-xl border border-dashed border-line bg-surface-2 p-6 text-center text-sm text-muted">
-              <p className="font-semibold text-ink">
-                TODO: Approved in-game screenshots coming soon
-              </p>
-              <p className="mt-1">
-                No fabricated UI mockups are shown here. Real {gameName}{" "}
-                captures will be added once approved for web release.
-              </p>
-            </div>
           </section>
 
           {/* Changelog (GitHub Releases with fallback to vault release notes) */}
@@ -372,20 +359,22 @@ export default async function AddonDetailPage({
           )}
 
           {/* Credits */}
-          <section className="wooty-card p-5">
-            <h2 className="text-lg font-bold text-ink">Credits</h2>
-            <ul className="mt-3 space-y-2.5 text-sm">
-              {addon.credits.map((credit) => (
-                <li
-                  key={credit.name}
-                  className="rounded-lg border border-line bg-surface-2 p-3"
-                >
-                  <div className="font-semibold text-ink">{credit.name}</div>
-                  <div className="text-xs text-muted">{credit.role}</div>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {publicCredits.length > 0 && (
+            <section className="wooty-card p-5">
+              <h2 className="text-lg font-bold text-ink">Credits</h2>
+              <ul className="mt-3 space-y-2.5 text-sm">
+                {publicCredits.map((credit) => (
+                  <li
+                    key={credit.name}
+                    className="rounded-lg border border-line bg-surface-2 p-3"
+                  >
+                    <div className="font-semibold text-ink">{credit.name}</div>
+                    <div className="text-xs text-muted">{credit.role}</div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Related Guides */}
           {relatedGuides.length > 0 && (
@@ -404,21 +393,6 @@ export default async function AddonDetailPage({
                       {guide.frontmatter.title}
                     </Link>
                   </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Open TODOs */}
-          {addon.todos.length > 0 && (
-            <section className="rounded-2xl border border-warn/40 bg-warn/10 p-5">
-              <div className="flex items-center gap-2 text-warn">
-                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <h2 className="text-base font-bold">Open TODOs for this page</h2>
-              </div>
-              <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-xs text-muted">
-                {addon.todos.map((todo) => (
-                  <li key={todo}>{todo}</li>
                 ))}
               </ul>
             </section>

@@ -38,7 +38,7 @@ export function getYouTubeDataApiStatus(): YouTubeDataApiStatus {
   return {
     enabled: false,
     source: "youtube-rss",
-    reason: `No YOUTUBE_API_KEY configured. Using the no-key YouTube RSS feed (latest ${siteConfig.videosSection.rssLimit} uploads).`,
+    reason: `Showing the latest ${siteConfig.videosSection.rssLimit} uploads from ${siteConfig.videosSection.shortLabel} (${siteConfig.videosSection.handle}) on YouTube.`,
   };
 }
 

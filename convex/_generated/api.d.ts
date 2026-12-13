@@ -11,6 +11,8 @@
 import type * as community from "../community.js";
 import type * as content from "../content.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_visibility from "../lib/visibility.js";
+import type * as migrations from "../migrations.js";
 import type * as seed from "../seed.js";
 import type * as site from "../site.js";
 import type * as users from "../users.js";
@@ -25,6 +27,8 @@ declare const fullApi: ApiFromModules<{
   community: typeof community;
   content: typeof content;
   "lib/auth": typeof lib_auth;
+  "lib/visibility": typeof lib_visibility;
+  migrations: typeof migrations;
   seed: typeof seed;
   site: typeof site;
   users: typeof users;

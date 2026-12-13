@@ -45,12 +45,12 @@ export function SiteFooter() {
               About
             </Link>
             <a
-              href={siteConfig.community.githubProfileUrl}
+              href={siteConfig.community.githubRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted hover:text-ink"
             >
-              GitHub
+              Contribute
             </a>
             <a
               href={siteConfig.videosSection.channelUrl}

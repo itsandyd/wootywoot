@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, FileEdit, Play } from "lucide-react";
+import { ArrowRight, BookOpen, Play } from "lucide-react";
 import type { GameConfig } from "@/site.config";
 import type { GuideFrontmatter, GuideTopic } from "@/lib/content";
 import { GameFilterBar } from "@/components/GameFilterBar";
@@ -46,6 +46,35 @@ export function GuidesCatalogClient({
       })).filter((group) => group.items.length > 0),
     [visibleGuides],
   );
+
+  if (guides.length === 0) {
+    return (
+      <div className="wooty-card flex flex-col items-center gap-4 p-8 text-center sm:p-10">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-outline bg-gold text-[#1c1338]">
+          <BookOpen className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <div className="space-y-1.5">
+          <h2 className="font-display text-2xl font-bold text-ink">
+            Guides are on the way
+          </h2>
+          <p className="max-w-md text-sm text-muted">
+            Guides are on the way —{" "}
+            <Link
+              href="/videos"
+              className="font-semibold text-purple underline underline-offset-2 hover:text-ink"
+            >
+              watch the latest videos
+            </Link>{" "}
+            in the meantime.
+          </p>
+        </div>
+        <Link href="/videos" className="wooty-btn-gold px-5 py-2.5 text-sm">
+          <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+          <span>Watch the latest videos</span>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-10">
@@ -92,12 +121,6 @@ export function GuidesCatalogClient({
                         {showGameFilter && (
                           <span className="rounded-full border border-purple/40 bg-purple/10 px-2.5 py-0.5 font-semibold text-purple">
                             {gameNameMap.get(fm.game) ?? fm.game}
-                          </span>
-                        )}
-                        {fm.draft && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-warn/20 px-2.5 py-0.5 font-bold text-warn">
-                            <FileEdit className="h-3 w-3" aria-hidden="true" />
-                            DRAFT PLACEHOLDER
                           </span>
                         )}
                         {fm.videoId && (

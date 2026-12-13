@@ -19,10 +19,8 @@ import type {
   ResourceLinkItem,
 } from "@/components/ResourcesCatalogClient";
 
-const DEFAULT_HERO_HEADLINE =
-  "Wooty: videos, guides, and tools for the games we play.";
-const DEFAULT_HERO_SUBTITLE =
-  "Watch our latest YouTube uploads, skim second-monitor guides, grab open-source Wooty add-ons, and hang out with the community.";
+const DEFAULT_HERO_HEADLINE = `Hey, I'm ${siteConfig.brand.persona}.`;
+const DEFAULT_HERO_SUBTITLE = `Watch ${siteConfig.videosSection.shortLabel} (${siteConfig.videosSection.handle}) on YouTube, grab open-source Wooty add-ons, and hang out with the community for whatever we're playing next.`;
 
 const FALLBACK_LINKS: readonly ResourceLinkItem[] = [
   {
@@ -42,9 +40,8 @@ const FALLBACK_LINKS: readonly ResourceLinkItem[] = [
     game: "wow-forever",
   },
   {
-    title: `${siteConfig.videosSection.shortLabel} on YouTube`,
-    description:
-      "Full video guides, breakdowns, tips, and Shorts for the games we play.",
+    title: siteConfig.videosSection.label,
+    description: `Full video guides, breakdowns, tips, and Shorts from ${siteConfig.videosSection.shortLabel} (${siteConfig.videosSection.handle}) for the games we play.`,
     href: siteConfig.videosSection.channelUrl,
     tag: "YouTube",
     game: "all",
@@ -72,7 +69,7 @@ const FALLBACK_TOOLS: readonly PlannedToolItem[] = [
     title: "Mage Portal & Liminal Passage Reference",
     status: "Planned (Phase 2)",
     description:
-      "Quick-reference portal city list, supported Liminal Passage inns, and Wooty Portals placeholder reference (%destination%, %location%, %subzone%).",
+      "Quick-reference portal city list, supported Liminal Passage inns, and Wooty Portals message variable reference (%destination%, %location%, %subzone%).",
     icon: "compass",
     game: "wow-forever",
   },
@@ -141,7 +138,9 @@ export async function getSiteData(): Promise<SiteData> {
 }
 
 function mapConvexAddon(
-  doc: NonNullable<Awaited<ReturnType<typeof fetchQuery<typeof api.content.getAddonBySlug>>>>,
+  doc: NonNullable<
+    Awaited<ReturnType<typeof fetchQuery<typeof api.content.getAddonBySlug>>>
+  >,
 ): AddonDoc {
   return {
     frontmatter: {
@@ -150,6 +149,7 @@ function mapConvexAddon(
       game: doc.game,
       tagline: doc.tagline,
       status: doc.status,
+      draft: Boolean(doc.draft),
       official: doc.official,
       logo: doc.logo,
       theme: doc.theme,
@@ -189,7 +189,9 @@ function normalizeGuideTopic(topic: string): GuideTopic {
 }
 
 function mapConvexGuide(
-  doc: NonNullable<Awaited<ReturnType<typeof fetchQuery<typeof api.content.getGuideBySlug>>>>,
+  doc: NonNullable<
+    Awaited<ReturnType<typeof fetchQuery<typeof api.content.getGuideBySlug>>>
+  >,
 ): GuideDoc {
   return {
     frontmatter: {
@@ -211,7 +213,9 @@ function mapConvexGuide(
 }
 
 function mapConvexVideoNote(
-  doc: NonNullable<Awaited<ReturnType<typeof fetchQuery<typeof api.content.getVideoNoteById>>>>,
+  doc: NonNullable<
+    Awaited<ReturnType<typeof fetchQuery<typeof api.content.getVideoNoteById>>>
+  >,
 ): VideoNoteDoc {
   return {
     frontmatter: {
@@ -230,7 +234,7 @@ export async function getAddonsData(): Promise<AddonDoc[]> {
   if (hasConvexUrl()) {
     try {
       const rows = await fetchQuery(api.content.listAddons, {});
-      if (rows.length > 0) return rows.map(mapConvexAddon);
+      return rows.map(mapConvexAddon);
     } catch {
       // Fall back to MDX files
     }
@@ -238,11 +242,13 @@ export async function getAddonsData(): Promise<AddonDoc[]> {
   return getLocalAddons();
 }
 
-export async function getAddonDataBySlug(slug: string): Promise<AddonDoc | null> {
+export async function getAddonDataBySlug(
+  slug: string,
+): Promise<AddonDoc | null> {
   if (hasConvexUrl()) {
     try {
       const row = await fetchQuery(api.content.getAddonBySlug, { slug });
-      if (row) return mapConvexAddon(row);
+      return row ? mapConvexAddon(row) : null;
     } catch {
       // Fall back to MDX files
     }
@@ -254,7 +260,7 @@ export async function getGuidesData(): Promise<GuideDoc[]> {
   if (hasConvexUrl()) {
     try {
       const rows = await fetchQuery(api.content.listGuides, {});
-      if (rows.length > 0) return rows.map(mapConvexGuide);
+      return rows.map(mapConvexGuide);
     } catch {
       // Fall back to MDX files
     }
@@ -262,11 +268,13 @@ export async function getGuidesData(): Promise<GuideDoc[]> {
   return getLocalGuides();
 }
 
-export async function getGuideDataBySlug(slug: string): Promise<GuideDoc | null> {
+export async function getGuideDataBySlug(
+  slug: string,
+): Promise<GuideDoc | null> {
   if (hasConvexUrl()) {
     try {
       const row = await fetchQuery(api.content.getGuideBySlug, { slug });
-      if (row) return mapConvexGuide(row);
+      return row ? mapConvexGuide(row) : null;
     } catch {
       // Fall back to MDX files
     }
@@ -278,7 +286,7 @@ export async function getVideoNotesData(): Promise<VideoNoteDoc[]> {
   if (hasConvexUrl()) {
     try {
       const rows = await fetchQuery(api.content.listVideoNotes, {});
-      if (rows.length > 0) return rows.map(mapConvexVideoNote);
+      return rows.map(mapConvexVideoNote);
     } catch {
       // Fall back to MDX files
     }
@@ -292,7 +300,7 @@ export async function getVideoNoteDataById(
   if (hasConvexUrl()) {
     try {
       const row = await fetchQuery(api.content.getVideoNoteById, { videoId });
-      if (row) return mapConvexVideoNote(row);
+      return row ? mapConvexVideoNote(row) : null;
     } catch {
       // Fall back to MDX files
     }

@@ -115,8 +115,8 @@ export function AddonsCatalogClient({
                 </div>
               </div>
               <p className="text-sm text-muted">
-                Have a small, focused add-on idea? Grab the Wooty logo kit,
-                check our open-source tips, and submit it to join the suite.
+                Have a small, focused add-on idea? Check out our Wooty logo
+                system, open-source tips, and submit it to join the suite.
               </p>
             </div>
             <div className="mt-5 flex flex-wrap gap-2.5">
@@ -124,7 +124,7 @@ export function AddonsCatalogClient({
                 href="/community/build"
                 className="wooty-btn-cream px-4 py-2 text-sm"
               >
-                <span>Dev guide &amp; logo kit</span>
+                <span>Dev guide &amp; logo system</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link

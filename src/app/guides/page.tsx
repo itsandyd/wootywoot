@@ -34,11 +34,7 @@ export default async function GuidesPage() {
         <h1 className="text-3xl font-bold text-ink sm:text-4xl">Guides</h1>
         <p className="max-w-2xl text-base text-muted">
           Quick-reference guides paired with our YouTube videos and Wooty
-          projects. Guides marked{" "}
-          <span className="rounded bg-warn/20 px-1.5 py-0.5 text-xs font-bold text-warn">
-            DRAFT
-          </span>{" "}
-          are work-in-progress placeholders.
+          projects.
         </p>
       </header>
 

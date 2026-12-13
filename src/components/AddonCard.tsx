@@ -74,13 +74,9 @@ export function AddonCard({
                 {gameName}
               </span>
             )}
-            {addon.version ? (
+            {addon.version && (
               <span className="rounded-lg border border-line bg-surface-2 px-2 py-0.5 font-medium text-ink">
                 v{addon.version}
-              </span>
-            ) : (
-              <span className="rounded-lg border border-line bg-surface-2 px-2 py-0.5">
-                Version TBD
               </span>
             )}
             {addon.gameVersion && (

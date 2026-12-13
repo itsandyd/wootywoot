@@ -39,7 +39,8 @@ export default async function VideosPage() {
           </div>
           <h1 className="text-3xl font-bold text-ink sm:text-4xl">Videos</h1>
           <p className="max-w-2xl text-base text-muted">
-            Every recent upload from our YouTube channel, complete with
+            Every recent upload from {siteConfig.videosSection.shortLabel} (
+            {siteConfig.videosSection.handle}) on YouTube, complete with
             chapters, topic filters, and a Shorts toggle.
           </p>
         </div>
@@ -50,7 +51,7 @@ export default async function VideosPage() {
           rel="noopener noreferrer"
           className="wooty-btn-gold shrink-0 px-4 py-2.5 text-sm"
         >
-          <span>Open YouTube Channel</span>
+          <span>Watch {siteConfig.videosSection.handle}</span>
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
         </a>
       </header>

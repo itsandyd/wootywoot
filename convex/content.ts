@@ -1,10 +1,20 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireAdmin } from "./lib/auth";
+import { filterPublished, isPublished } from "./lib/visibility";
 
 export const listAddons = query({
   args: {},
   handler: async (ctx) => {
+    const rows = await ctx.db.query("addons").withIndex("by_order").take(100);
+    return filterPublished(rows);
+  },
+});
+
+export const listAddonsAdmin = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     return await ctx.db.query("addons").withIndex("by_order").take(100);
   },
 });
@@ -12,6 +22,18 @@ export const listAddons = query({
 export const getAddonBySlug = query({
   args: { slug: v.string() },
   handler: async (ctx, args) => {
+    const doc = await ctx.db
+      .query("addons")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .unique();
+    return isPublished(doc) ? doc : null;
+  },
+});
+
+export const getAddonBySlugAdmin = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     return await ctx.db
       .query("addons")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
@@ -26,6 +48,7 @@ export const upsertAddon = mutation({
     game: v.string(),
     tagline: v.string(),
     status: v.union(v.literal("released"), v.literal("coming-soon")),
+    draft: v.optional(v.boolean()),
     official: v.boolean(),
     logo: v.union(
       v.literal("wooty"),
@@ -70,6 +93,7 @@ export const upsertAddon = mutation({
         game: args.game.trim(),
         tagline: args.tagline.trim(),
         status: args.status,
+        draft: args.draft ?? existing.draft ?? false,
         official: args.official,
         logo: args.logo,
         theme: args.theme,
@@ -94,6 +118,7 @@ export const upsertAddon = mutation({
       game: args.game.trim(),
       tagline: args.tagline.trim(),
       status: args.status,
+      draft: args.draft ?? false,
       official: args.official,
       logo: args.logo,
       theme: args.theme,
@@ -123,6 +148,18 @@ export const listGuides = query({
   handler: async (ctx) => {
     return await ctx.db
       .query("guides")
+      .withIndex("by_draft_updatedAt", (q) => q.eq("draft", false))
+      .order("desc")
+      .take(200);
+  },
+});
+
+export const listGuidesAdmin = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+    return await ctx.db
+      .query("guides")
       .withIndex("by_updatedAt")
       .order("desc")
       .take(200);
@@ -132,6 +169,18 @@ export const listGuides = query({
 export const getGuideBySlug = query({
   args: { slug: v.string() },
   handler: async (ctx, args) => {
+    const doc = await ctx.db
+      .query("guides")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .unique();
+    return isPublished(doc) ? doc : null;
+  },
+});
+
+export const getGuideBySlugAdmin = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     return await ctx.db
       .query("guides")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
@@ -205,6 +254,15 @@ export const upsertGuide = mutation({
 export const listVideoNotes = query({
   args: {},
   handler: async (ctx) => {
+    const rows = await ctx.db.query("videoNotes").take(200);
+    return filterPublished(rows);
+  },
+});
+
+export const listVideoNotesAdmin = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     return await ctx.db.query("videoNotes").take(200);
   },
 });
@@ -212,6 +270,18 @@ export const listVideoNotes = query({
 export const getVideoNoteById = query({
   args: { videoId: v.string() },
   handler: async (ctx, args) => {
+    const doc = await ctx.db
+      .query("videoNotes")
+      .withIndex("by_videoId", (q) => q.eq("videoId", args.videoId))
+      .unique();
+    return isPublished(doc) ? doc : null;
+  },
+});
+
+export const getVideoNoteByIdAdmin = query({
+  args: { videoId: v.string() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     return await ctx.db
       .query("videoNotes")
       .withIndex("by_videoId", (q) => q.eq("videoId", args.videoId))

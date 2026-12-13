@@ -235,39 +235,55 @@ export default async function HomePage() {
               Second-monitor guides paired with our videos and tools.
             </p>
 
-            <ul className="mt-5 space-y-3">
-              {guides.map((guide) => (
-                <li key={guide.frontmatter.slug}>
-                  <Link
-                    href={`/guides/${guide.frontmatter.slug}`}
-                    className="group flex items-start justify-between gap-3 rounded-xl border border-line bg-surface-2 p-3.5 transition-colors hover:border-purple"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">
-                          {guide.frontmatter.topic}
-                        </span>
-                        {guide.frontmatter.draft && (
-                          <span className="rounded-md bg-warn/20 px-2 py-0.5 text-[11px] font-bold text-warn">
-                            DRAFT
+            {guides.length > 0 ? (
+              <ul className="mt-5 space-y-3">
+                {guides.map((guide) => (
+                  <li key={guide.frontmatter.slug}>
+                    <Link
+                      href={`/guides/${guide.frontmatter.slug}`}
+                      className="group flex items-start justify-between gap-3 rounded-xl border border-line bg-surface-2 p-3.5 transition-colors hover:border-purple"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">
+                            {guide.frontmatter.topic}
                           </span>
-                        )}
+                        </div>
+                        <h3 className="font-display text-base font-bold text-ink group-hover:text-purple">
+                          {guide.frontmatter.title}
+                        </h3>
+                        <p className="text-xs text-muted">
+                          {guide.frontmatter.summary}
+                        </p>
                       </div>
-                      <h3 className="font-display text-base font-bold text-ink group-hover:text-purple">
-                        {guide.frontmatter.title}
-                      </h3>
-                      <p className="text-xs text-muted">
-                        {guide.frontmatter.summary}
-                      </p>
-                    </div>
-                    <BookOpen
-                      className="mt-1 h-4 w-4 shrink-0 text-muted group-hover:text-purple"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                      <BookOpen
+                        className="mt-1 h-4 w-4 shrink-0 text-muted group-hover:text-purple"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border border-line bg-surface-2 p-5 sm:flex-row sm:items-center">
+                <div className="space-y-1">
+                  <p className="font-display text-base font-bold text-ink">
+                    Guides are on the way
+                  </p>
+                  <p className="text-xs text-muted">
+                    Guides are on the way — watch the latest videos while the
+                    first written breakdowns are being put together.
+                  </p>
+                </div>
+                <Link
+                  href="/videos"
+                  className="wooty-btn-gold shrink-0 px-4 py-2 text-xs"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  <span>Watch videos</span>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 
@@ -359,7 +375,7 @@ export default async function HomePage() {
             <div className="flex flex-1 flex-col justify-between gap-4 p-5">
               <p className="text-sm text-muted">
                 Making an add-on or tool? Join the Wooty family with our logo
-                kit, naming conventions, and open-source starter tips.
+                guidelines, naming conventions, and open-source starter tips.
               </p>
               <div>
                 <Link

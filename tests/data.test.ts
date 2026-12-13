@@ -13,8 +13,16 @@ import {
   getAddonBySlug,
   getAllAddons,
   getAllGuides,
+  getAllVideoNotes,
+  getGuideBySlug,
   getVideoNoteById,
 } from "../src/lib/content";
+import {
+  filterPublished,
+  isPublished,
+  sanitizePublicCredits,
+  sanitizePublicHighlights,
+} from "../convex/lib/visibility";
 import {
   formatAddonSeoTitle,
   formatVideoSeoTitle,
@@ -107,13 +115,103 @@ describe("YouTube Data API v3 stub", () => {
   });
 });
 
+describe("Draft visibility & public copy sanitization", () => {
+  test("isPublished and filterPublished exclude draft rows while keeping live and legacy rows", () => {
+    const rows = [
+      { slug: "live-guide", draft: false },
+      { slug: "draft-guide", draft: true },
+      { slug: "legacy-addon" }, // draft undefined -> published
+    ];
+
+    expect(isPublished(rows[0])).toBe(true);
+    expect(isPublished(rows[1])).toBe(false);
+    expect(isPublished(rows[2])).toBe(true);
+    expect(isPublished(null)).toBe(false);
+    expect(isPublished(undefined)).toBe(false);
+
+    expect(filterPublished(rows).map((r) => r.slug)).toEqual([
+      "live-guide",
+      "legacy-addon",
+    ]);
+  });
+
+  test("sanitizePublicCredits strips parenthetical TODOs and drops pure-TODO credit rows", () => {
+    const cleaned = sanitizePublicCredits([
+      { name: "Andrew", role: "Author & maintainer" },
+      {
+        name: "Khromium",
+        role: "Community contributor (TODO: confirm final credit wording)",
+        todo: true,
+      },
+      {
+        name: "Community testers",
+        role: "TODO: add named testers",
+        todo: true,
+      },
+    ]);
+
+    expect(cleaned).toEqual([
+      { name: "Andrew", role: "Author & maintainer" },
+      { name: "Khromium", role: "Community contributor" },
+    ]);
+  });
+
+  test("sanitizePublicHighlights removes internal TODO highlight bullets", () => {
+    const cleaned = sanitizePublicHighlights([
+      "Rogue lockbox tracker built by community member LJay.",
+      "TODO: Add verified feature bullets once LJay shares the release summary.",
+    ]);
+
+    expect(cleaned).toEqual([
+      "Rogue lockbox tracker built by community member LJay.",
+    ]);
+  });
+
+  test("public MDX content loaders hide draft guides and draft video notes by default", () => {
+    // Public calls hide all draft guides and draft video notes
+    expect(getAllGuides()).toEqual([]);
+    expect(getGuideBySlug("wow-forever-dungeons-overview")).toBeNull();
+    expect(getGuideBySlug("selling-portals-with-wooty-portals")).toBeNull();
+    expect(getAllVideoNotes()).toEqual([]);
+    expect(getVideoNoteById("ibn3bfULyn4")).toBeNull();
+
+    // Admin/internal calls with includeDrafts: true can still read them
+    const allGuides = getAllGuides({ includeDrafts: true });
+    expect(allGuides.length).toBeGreaterThanOrEqual(2);
+    for (const guide of allGuides) {
+      expect(guide.frontmatter.draft).toBe(true);
+      expect(guide.frontmatter.game).toBe("wow-forever");
+    }
+
+    const draftNote = getVideoNoteById("ibn3bfULyn4", { includeDrafts: true });
+    expect(draftNote?.frontmatter.draft).toBe(true);
+    expect(draftNote?.frontmatter.game).toBe("wow-forever");
+    expect(draftNote?.frontmatter.guideSlug).toBe(
+      "wow-forever-dungeons-overview",
+    );
+  });
+});
+
 describe("MDX content & verified facts", () => {
-  test("loads verified Wooty Portals & Wooty Lockpicking add-on docs with game field", () => {
+  test("loads verified Wooty Portals & Wooty Lockpicking add-on docs without public TODO copy", () => {
     const addons = getAllAddons();
     expect(addons.map((a) => a.frontmatter.slug)).toEqual([
       "wooty-portals",
       "wooty-lockpicking",
     ]);
+
+    for (const addon of addons) {
+      // Internal todos stay stored for /admin
+      expect(addon.frontmatter.todos.length).toBeGreaterThan(0);
+      // Publicly rendered fields contain zero TODO strings
+      expect(addon.content).not.toMatch(/\bTODO\b/i);
+      for (const credit of addon.frontmatter.credits) {
+        expect(credit.role).not.toMatch(/\bTODO\b/i);
+      }
+      for (const highlight of addon.frontmatter.highlights) {
+        expect(highlight).not.toMatch(/\bTODO\b/i);
+      }
+    }
 
     const portals = getAddonBySlug("wooty-portals");
     expect(portals?.frontmatter.game).toBe("wow-forever");
@@ -135,29 +233,25 @@ describe("MDX content & verified facts", () => {
     expect(lockpicking?.frontmatter.version).toBeNull();
   });
 
-  test("loads draft placeholder guides and video note with game field", () => {
-    const guides = getAllGuides();
-    expect(guides.length).toBeGreaterThanOrEqual(2);
-    for (const guide of guides) {
-      expect(guide.frontmatter.draft).toBe(true);
-      expect(guide.frontmatter.game).toBe("wow-forever");
-    }
-
-    const note = getVideoNoteById("ibn3bfULyn4");
-    expect(note?.frontmatter.game).toBe("wow-forever");
-    expect(note?.frontmatter.guideSlug).toBe("wow-forever-dungeons-overview");
-  });
-
-  test("site.config.ts holds verified brand, games, YouTube, and Discord links without GFG copy", () => {
+  test("site.config.ts holds verified persona, handle URL, GitHub repo, and zero GFG copy", () => {
     expect(siteConfig.brand.domain).toBe("wootywoot.com");
+    expect(siteConfig.brand.persona).toBe("Wooty from WootyWoot.com");
     expect(siteConfig.brand.mascot).toBe("troll");
     expect(siteConfig.currentGame).toBe("wow-forever");
     expect(siteConfig.games).toHaveLength(1);
     expect(siteConfig.games[0].id).toBe("wow-forever");
     expect(siteConfig.games[0].name).toBe("WoW Forever");
+    expect(siteConfig.videosSection.shortLabel).toBe("WootyWoot");
+    expect(siteConfig.videosSection.handle).toBe("@itswootywoot");
     expect(siteConfig.videosSection.channelId).toBe("UChDpX4gfvDFT9qeEeaC6VMg");
+    expect(siteConfig.videosSection.channelUrl).toBe(
+      "https://www.youtube.com/@itswootywoot",
+    );
     expect(siteConfig.community.discordInviteUrl).toBe(
       "https://discord.gg/kUDCVyyY2u",
+    );
+    expect(siteConfig.community.githubRepoUrl).toBe(
+      "https://github.com/itsandyd/wootywoot",
     );
 
     const serialized = JSON.stringify(siteConfig).toLowerCase();

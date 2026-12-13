@@ -14,12 +14,11 @@ export const seedInitialData = internalMutation({
       await ctx.db.insert("siteSettings", {
         key: "main",
         currentGameId: "wow-forever",
-        heroHeadline: "Wooty: videos, guides, and tools for the games we play.",
+        heroHeadline: "Hey, I'm Wooty from WootyWoot.com.",
         heroSubtitle:
-          "Watch our latest YouTube uploads, skim second-monitor guides, grab open-source Wooty add-ons, and hang out with the community.",
+          "Watch WootyWoot (@itswootywoot) on YouTube, grab open-source Wooty add-ons, and hang out with the community for whatever we're playing next.",
         youtubeChannelId: "UChDpX4gfvDFT9qeEeaC6VMg",
-        youtubeChannelUrl:
-          "https://www.youtube.com/channel/UChDpX4gfvDFT9qeEeaC6VMg",
+        youtubeChannelUrl: "https://www.youtube.com/@itswootywoot",
         discordInviteUrl: "https://discord.gg/kUDCVyyY2u",
         updatedAt: now,
       });
@@ -69,13 +68,7 @@ export const seedInitialData = internalMutation({
           { name: "Andrew", role: "Author & maintainer" },
           {
             name: "Khromium",
-            role: "Community contributor (TODO: confirm final credit wording with Andrew & Khromium when 2.3.0 ships)",
-            todo: true,
-          },
-          {
-            name: "Community testers",
-            role: "TODO: add named testers with Andrew's approval",
-            todo: true,
+            role: "Community contributor",
           },
         ],
         highlights: [
@@ -223,14 +216,12 @@ Type \`/wooty\` on any non-mage character to open **Find a mage**. Choose your d
         credits: [
           {
             name: "LJay",
-            role: "Author (TODO: confirm final credit wording with LJay before listing goes live)",
-            todo: true,
+            role: "Author",
           },
         ],
         highlights: [
           "Rogue lockbox tracker built by community member LJay.",
           "Part of the Wooty add-on family with its own steel-and-padlock Wooty logo.",
-          "TODO: Add verified feature bullets once LJay shares the release summary.",
         ],
         commands: [],
         fallbackChangelog: [],
@@ -245,18 +236,9 @@ Type \`/wooty\` on any non-mage character to open **Find a mage**. Choose your d
         relatedVideoIds: [],
         bodyMarkdown: `## Coming soon
 
-**Wooty Lockpicking** is a community-made rogue lockbox tracker created by **LJay**. It already has its own Wooty family mark — the steel radial gradient and gold padlock \`W\` — and its own channel in the Wooty Discord (\`#wooty-lockpicking\`).
+**Wooty Lockpicking** is a community-made rogue lockbox tracker created by **LJay**. It has its own Wooty family mark — the steel radial gradient and gold padlock \`W\` — and its own channel in the Wooty Discord (\`#wooty-lockpicking\`).
 
-## What is still needed before launch
-
-To keep every listing accurate and honest, no unverified version numbers, commands, or CurseForge URLs have been invented here. Before this page flips from **Coming soon** to **Released**, we will fill in:
-
-- Confirmed credit wording from LJay
-- CurseForge project ID and download link
-- Release version, supported game version, and license
-- Verified feature summary, slash commands, and screenshots
-
-Want updates or want to test it early? Hop into the **Wooty Discord** and check \`#wooty-lockpicking\`.`,
+Download links, commands, and release notes will appear here once it launches. Want updates or want to test it early? Hop into the **Wooty Discord** and check \`#wooty-lockpicking\`.`,
         order: 2,
       });
     }
@@ -400,10 +382,10 @@ Wooty Portals parses both **origin** ("from/in/at X") and **destination** ("to X
       {
         slug: "wooty-youtube",
         kind: "link" as const,
-        title: "Wooty on YouTube",
+        title: "WootyWoot on YouTube",
         description:
-          "Full video guides, breakdowns, tips, and Shorts for the games we play.",
-        href: "https://www.youtube.com/channel/UChDpX4gfvDFT9qeEeaC6VMg",
+          "Full video guides, breakdowns, tips, and Shorts from WootyWoot (@itswootywoot) for the games we play.",
+        href: "https://www.youtube.com/@itswootywoot",
         tag: "YouTube",
         game: "all",
         order: 3,
@@ -436,7 +418,7 @@ Wooty Portals parses both **origin** ("from/in/at X") and **destination** ("to X
         title: "Mage Portal & Liminal Passage Reference",
         status: "Planned (Phase 2)",
         description:
-          "Quick-reference portal city list, supported Liminal Passage inns, and Wooty Portals placeholder reference (%destination%, %location%, %subzone%).",
+          "Quick-reference portal city list, supported Liminal Passage inns, and Wooty Portals message variable reference (%destination%, %location%, %subzone%).",
         icon: "compass" as const,
         game: "wow-forever",
         order: 2,

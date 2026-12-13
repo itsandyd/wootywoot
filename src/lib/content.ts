@@ -8,6 +8,10 @@ const CONTENT_ROOT = path.join(process.cwd(), "content");
 export type AddonLogoVariant = "wooty" | "wooty-portals" | "wooty-lockpicking";
 export type AddonTheme = "wooty" | "portals" | "lockpicking";
 
+export interface ContentQueryOptions {
+  includeDrafts?: boolean;
+}
+
 export interface AddonCredit {
   name: string;
   role: string;
@@ -32,6 +36,7 @@ export interface AddonFrontmatter {
   game: string;
   tagline: string;
   status: "released" | "coming-soon";
+  draft: boolean;
   official: boolean;
   logo: AddonLogoVariant;
   theme: AddonTheme;
@@ -112,10 +117,11 @@ function readMdxDirectory(subdir: string): Array<{ slug: string; raw: string }> 
     }));
 }
 
-export function getAllAddons(): AddonDoc[] {
+export function getAllAddons(options?: ContentQueryOptions): AddonDoc[] {
+  const includeDrafts = options?.includeDrafts ?? false;
   const files = readMdxDirectory("addons");
 
-  return files
+  const docs = files
     .map(({ slug, raw }) => {
       const { data, content } = matter(raw);
       const fm = data as Partial<AddonFrontmatter>;
@@ -130,6 +136,7 @@ export function getAllAddons(): AddonDoc[] {
               : siteConfig.currentGame,
           tagline: fm.tagline ?? "",
           status: fm.status ?? "coming-soon",
+          draft: Boolean(fm.draft),
           official: Boolean(fm.official),
           logo: fm.logo ?? "wooty",
           theme: fm.theme ?? "wooty",
@@ -160,16 +167,24 @@ export function getAllAddons(): AddonDoc[] {
       };
     })
     .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
+
+  return includeDrafts ? docs : docs.filter((doc) => !doc.frontmatter.draft);
 }
 
-export function getAddonBySlug(slug: string): AddonDoc | null {
-  return getAllAddons().find((doc) => doc.frontmatter.slug === slug) ?? null;
+export function getAddonBySlug(
+  slug: string,
+  options?: ContentQueryOptions,
+): AddonDoc | null {
+  return (
+    getAllAddons(options).find((doc) => doc.frontmatter.slug === slug) ?? null
+  );
 }
 
-export function getAllGuides(): GuideDoc[] {
+export function getAllGuides(options?: ContentQueryOptions): GuideDoc[] {
+  const includeDrafts = options?.includeDrafts ?? false;
   const files = readMdxDirectory("guides");
 
-  return files
+  const docs = files
     .map(({ slug, raw }) => {
       const { data, content } = matter(raw);
       const fm = data as Partial<GuideFrontmatter>;
@@ -186,7 +201,7 @@ export function getAllGuides(): GuideDoc[] {
           topic: fm.topic ?? "Add-ons",
           draft: Boolean(fm.draft),
           updatedAt: fm.updatedAt ?? "2026-12-13",
-          author: fm.author ?? "Andrew",
+          author: fm.author ?? "Wooty",
           readingTime: fm.readingTime ?? "Draft",
           videoId: fm.videoId ?? null,
           relatedAddonSlugs: Array.isArray(fm.relatedAddonSlugs)
@@ -197,17 +212,29 @@ export function getAllGuides(): GuideDoc[] {
         content,
       };
     })
-    .sort((a, b) => b.frontmatter.updatedAt.localeCompare(a.frontmatter.updatedAt));
+    .sort((a, b) =>
+      b.frontmatter.updatedAt.localeCompare(a.frontmatter.updatedAt),
+    );
+
+  return includeDrafts ? docs : docs.filter((doc) => !doc.frontmatter.draft);
 }
 
-export function getGuideBySlug(slug: string): GuideDoc | null {
-  return getAllGuides().find((doc) => doc.frontmatter.slug === slug) ?? null;
+export function getGuideBySlug(
+  slug: string,
+  options?: ContentQueryOptions,
+): GuideDoc | null {
+  return (
+    getAllGuides(options).find((doc) => doc.frontmatter.slug === slug) ?? null
+  );
 }
 
-export function getAllVideoNotes(): VideoNoteDoc[] {
+export function getAllVideoNotes(
+  options?: ContentQueryOptions,
+): VideoNoteDoc[] {
+  const includeDrafts = options?.includeDrafts ?? false;
   const files = readMdxDirectory("videos");
 
-  return files.map(({ slug, raw }) => {
+  const docs = files.map(({ slug, raw }) => {
     const { data, content } = matter(raw);
     const fm = data as Partial<VideoNoteFrontmatter>;
 
@@ -226,11 +253,17 @@ export function getAllVideoNotes(): VideoNoteDoc[] {
       content,
     };
   });
+
+  return includeDrafts ? docs : docs.filter((doc) => !doc.frontmatter.draft);
 }
 
-export function getVideoNoteById(videoId: string): VideoNoteDoc | null {
+export function getVideoNoteById(
+  videoId: string,
+  options?: ContentQueryOptions,
+): VideoNoteDoc | null {
   return (
-    getAllVideoNotes().find((note) => note.frontmatter.videoId === videoId) ??
-    null
+    getAllVideoNotes(options).find(
+      (note) => note.frontmatter.videoId === videoId,
+    ) ?? null
   );
 }

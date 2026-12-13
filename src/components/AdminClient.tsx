@@ -26,8 +26,8 @@ function AdminClientInner() {
   const isAdmin = me?.role === "admin";
 
   const bootstrap = useQuery(api.site.getPublicBootstrap);
-  const addons = useQuery(api.content.listAddons, isAdmin ? {} : "skip");
-  const guides = useQuery(api.content.listGuides, isAdmin ? {} : "skip");
+  const addons = useQuery(api.content.listAddonsAdmin, isAdmin ? {} : "skip");
+  const guides = useQuery(api.content.listGuidesAdmin, isAdmin ? {} : "skip");
   const resources = useQuery(api.content.listResources, isAdmin ? {} : "skip");
   const submissions = useQuery(
     api.community.listAllSubmissions,
@@ -396,10 +396,22 @@ function AdminClientInner() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-ink">{a.name}</span>
                     <span className="text-xs text-muted">
-                      {a.game} · {a.status}
+                      {a.game} · {a.draft ? "DRAFT" : a.status}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted">{a.tagline}</p>
+                  {a.todos.length > 0 && (
+                    <details className="mt-2.5 rounded-lg border border-warn/30 bg-warn/10 p-2.5 text-xs">
+                      <summary className="cursor-pointer font-semibold text-warn">
+                        Internal TODOs ({a.todos.length})
+                      </summary>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted">
+                        {a.todos.map((todo) => (
+                          <li key={todo}>{todo}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>
@@ -540,6 +552,18 @@ function AdminClientInner() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted">{g.summary}</p>
+                  {g.todos.length > 0 && (
+                    <details className="mt-2.5 rounded-lg border border-warn/30 bg-warn/10 p-2.5 text-xs">
+                      <summary className="cursor-pointer font-semibold text-warn">
+                        Internal TODOs ({g.todos.length})
+                      </summary>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted">
+                        {g.todos.map((todo) => (
+                          <li key={todo}>{todo}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>
