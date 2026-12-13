@@ -48,8 +48,8 @@ export default function AboutPage() {
         <p className="text-sm leading-relaxed text-muted sm:text-base">
           <strong>&ldquo;Wooty woot!&rdquo;</strong> is a cheer — the kind you
           throw out when a clean dungeon drop lands or a portal opens right on
-          time. (And yes, for the record: Andrew&apos;s character is a{" "}
-          <strong className="text-ink">troll mage</strong>, not an owl!)
+          time. (For the record, Andrew&apos;s character is a{" "}
+          <strong className="text-ink">troll mage</strong>.)
         </p>
         <p className="text-sm leading-relaxed text-muted sm:text-base">
           <code>wootywoot.com</code> brings together our open-source WoW Forever
