@@ -20,6 +20,7 @@ import {
 } from "@/lib/data";
 import { getVideoBySlug } from "@/lib/youtube";
 import { formatVideoSeoTitle, getGameName } from "@/lib/games";
+import { buildVideoMetadata } from "@/lib/metadata";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
 import { VideoPlayerWithChapters } from "@/components/VideoPlayerWithChapters";
@@ -46,16 +47,17 @@ export async function generateMetadata({
     return { title: "Video not found" };
   }
 
-  return {
-    title: formatVideoSeoTitle(video.cleanTitle, video.game, siteData.gamesCtx),
+  return buildVideoMetadata({
+    slug: video.slug,
+    seoTitle: formatVideoSeoTitle(
+      video.cleanTitle,
+      video.game,
+      siteData.gamesCtx,
+    ),
+    cleanTitle: video.cleanTitle,
     description: video.excerpt,
-    openGraph: {
-      type: "video.other",
-      title: video.cleanTitle,
-      description: video.excerpt,
-      images: [{ url: video.thumbnailUrl }],
-    },
-  };
+    thumbnailUrl: video.thumbnailUrl,
+  });
 }
 
 export default async function VideoDetailPage({

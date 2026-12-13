@@ -24,6 +24,7 @@ import {
 } from "@/lib/data";
 import { formatAddonSeoTitle, getGameName } from "@/lib/games";
 import { fetchGitHubReleases } from "@/lib/github";
+import { buildAddonMetadata } from "@/lib/metadata";
 import { AddonLogo } from "@/components/BrandMarks";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
@@ -52,14 +53,15 @@ export async function generateMetadata({
     return { title: "Add-on not found" };
   }
 
-  return {
+  return buildAddonMetadata({
+    slug: addon.frontmatter.slug,
     title: formatAddonSeoTitle(
       addon.frontmatter.name,
       addon.frontmatter.game,
       siteData.gamesCtx,
     ),
     description: addon.frontmatter.tagline,
-  };
+  });
 }
 
 export default async function AddonDetailPage({

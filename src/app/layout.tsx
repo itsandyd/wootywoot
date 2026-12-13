@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fredoka, Inter } from "next/font/google";
-import { siteConfig } from "@/site.config";
+import { siteMetadata, siteViewport } from "@/lib/metadata";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -20,26 +20,9 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.brand.url),
-  title: {
-    default: `${siteConfig.brand.displayName} — Videos, Guides & Tools for the Games We Play`,
-    template: `%s | ${siteConfig.brand.displayName}`,
-  },
-  description: siteConfig.brand.description,
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.brand.displayName,
-    title: `${siteConfig.brand.displayName} — Videos, Guides & Tools for the Games We Play`,
-    description: siteConfig.brand.description,
-    url: siteConfig.brand.url,
-  },
-  alternates: {
-    types: {
-      "application/rss+xml": `${siteConfig.brand.url}/rss.xml`,
-    },
-  },
-};
+export const viewport: Viewport = siteViewport;
+
+export const metadata: Metadata = siteMetadata;
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("wooty-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme="dark";}}catch(e){document.documentElement.dataset.theme="dark";}})();`;
 

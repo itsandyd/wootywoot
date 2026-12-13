@@ -10,6 +10,7 @@ import {
 import { siteConfig } from "@/site.config";
 import { getAddonDataBySlug, getGuideDataBySlug, getSiteData } from "@/lib/data";
 import { getGameName } from "@/lib/games";
+import { buildGuideMetadata } from "@/lib/metadata";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
 import { LiteYouTubeEmbed } from "@/components/LiteYouTubeEmbed";
@@ -28,10 +29,12 @@ export async function generateMetadata({
     return { title: "Guide not found" };
   }
 
-  return {
+  return buildGuideMetadata({
+    slug: guide.frontmatter.slug,
     title: guide.frontmatter.title,
     description: guide.frontmatter.summary,
-  };
+    updatedAt: guide.frontmatter.updatedAt,
+  });
 }
 
 export default async function GuideDetailPage({
