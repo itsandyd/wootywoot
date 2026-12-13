@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -18,12 +19,21 @@ import {
   getVideoNotesData,
 } from "@/lib/data";
 import { getCurrentGame, getNowPlayingLabel } from "@/lib/games";
+import {
+  buildAlternates,
+  buildHomeJsonLd,
+  serializeJsonLd,
+} from "@/lib/metadata";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 import { WootyLogo } from "@/components/BrandMarks";
 import { AddonCard } from "@/components/AddonCard";
 import { VideoCard } from "@/components/VideoCard";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  alternates: buildAlternates("/"),
+};
 
 export default async function HomePage() {
   const [siteData, addons, guides, videoNotes] = await Promise.all([
@@ -46,9 +56,16 @@ export default async function HomePage() {
     latestLongVideos.length >= 3 ? latestLongVideos : videos
   ).slice(0, 3);
   const newestVideo = featuredVideos[0] ?? null;
+  const homeJsonLd = buildHomeJsonLd();
 
   return (
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-8 sm:px-6 sm:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(homeJsonLd),
+        }}
+      />
       {/* Hero — Wooty Gaming Brand + Live Now Playing Snapshot */}
       <section className="wooty-grad-purple relative overflow-hidden rounded-3xl border-[3px] border-outline p-6 text-cream shadow-[0_12px_36px_rgba(12,6,28,0.45)] sm:p-10">
         <div

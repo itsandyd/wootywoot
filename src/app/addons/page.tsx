@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getAddonsData, getSiteData } from "@/lib/data";
 import { getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
+import { buildAlternates } from "@/lib/metadata";
 import { AddonsCatalogClient } from "@/components/AddonsCatalogClient";
 import { NowPlayingBadge } from "@/components/GameFilterBar";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: "Add-ons",
   description:
     "The Wooty add-on suite — official open-source add-ons like Wooty Portals plus community-made add-ons like Wooty Lockpicking.",
+  alternates: buildAlternates("/addons"),
 };
 
 export default async function AddonsPage() {

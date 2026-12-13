@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SignUp } from "@clerk/nextjs";
+import { NOINDEX_ROBOTS } from "@/lib/metadata";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Join Wooty",
   description: "Create a free Wooty account to save guides, comment, and submit projects.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function SignUpPage() {

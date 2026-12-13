@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Palette } from "lucide-react";
+import { buildAlternates } from "@/lib/metadata";
 import {
   WootyLockpickingLogo,
   WootyLogo,
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: "Build a Wooty Add-on",
   description:
     "Developer guide for creating an add-on in the Wooty family: naming, logo kit colors, MIT open-source conventions, and release tips.",
+  alternates: buildAlternates("/community/build"),
 };
 
 const SWATCHES = [

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
 import { getSiteData } from "@/lib/data";
+import { buildAlternates } from "@/lib/metadata";
 import { WootyLogo } from "@/components/BrandMarks";
 import { CommunitySubmitForm } from "@/components/CommunitySubmitForm";
 
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   title: "Wooty Community",
   description:
     "Join the Wooty Discord, learn how to build a Wooty-family add-on, or submit your community project, tool, or guide idea.",
+  alternates: buildAlternates("/community"),
 };
 
 export default async function CommunityPage() {

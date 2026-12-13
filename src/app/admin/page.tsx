@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/metadata";
 import { AdminClient } from "@/components/AdminClient";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard",
   description:
     "Manage Wooty games, active game, add-ons, guides, resources, and community submissions.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function AdminPage() {

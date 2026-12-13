@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getResourcesData, getSiteData } from "@/lib/data";
 import { getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
+import { buildAlternates } from "@/lib/metadata";
 import { NowPlayingBadge } from "@/components/GameFilterBar";
 import { ResourcesCatalogClient } from "@/components/ResourcesCatalogClient";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: "Resources & Tools",
   description:
     "Curated Wooty links, add-on references, and planned web tools for the games we play.",
+  alternates: buildAlternates("/resources"),
 };
 
 export default async function ResourcesPage() {

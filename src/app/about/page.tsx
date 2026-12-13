@@ -7,11 +7,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
+import { buildAlternates } from "@/lib/metadata";
 import { TrollMascot, WootyLogo } from "@/components/BrandMarks";
 
 export const metadata: Metadata = {
   title: `About ${siteConfig.brand.displayName}`,
   description: `Meet ${siteConfig.brand.persona}, learn what 'Wooty woot!' is all about, and see the contributors behind the Wooty add-on family.`,
+  alternates: buildAlternates("/about"),
 };
 
 export default function AboutPage() {

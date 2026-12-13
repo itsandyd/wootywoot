@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getGuidesData, getSiteData } from "@/lib/data";
 import { getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
+import { buildAlternates } from "@/lib/metadata";
 import { NowPlayingBadge } from "@/components/GameFilterBar";
 import { GuidesCatalogClient } from "@/components/GuidesCatalogClient";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: "Guides",
   description:
     "Written guides — walkthroughs, breakdowns, checklists, and Wooty add-on docs for the games we play.",
+  alternates: buildAlternates("/guides"),
 };
 
 export default async function GuidesPage() {

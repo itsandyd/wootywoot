@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/metadata";
 import { AccountClient } from "@/components/AccountClient";
 
 export const metadata: Metadata = {
   title: "Account",
   description:
     "Manage your Wooty profile, saved videos and guides, and community submissions.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function AccountPage() {

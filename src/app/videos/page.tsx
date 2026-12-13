@@ -4,6 +4,7 @@ import { siteConfig } from "@/site.config";
 import { getSiteData, getVideoNotesData } from "@/lib/data";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 import { getNowPlayingLabel, hasMultipleGames } from "@/lib/games";
+import { buildAlternates } from "@/lib/metadata";
 import { NowPlayingBadge } from "@/components/GameFilterBar";
 import { VideoCatalogClient } from "@/components/VideoCatalogClient";
 
@@ -12,6 +13,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: `Videos — ${siteConfig.videosSection.shortLabel}`,
   description: `Latest YouTube videos and Shorts from ${siteConfig.videosSection.shortLabel}, refreshed automatically.`,
+  alternates: buildAlternates("/videos"),
 };
 
 export default async function VideosPage() {

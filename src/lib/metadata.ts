@@ -29,6 +29,73 @@ export const siteViewport: Viewport = {
   themeColor: OG_THEME_COLOR,
 };
 
+export const SITE_ALTERNATE_TYPES = {
+  "application/rss+xml": `${siteConfig.brand.url}/rss.xml`,
+} as const;
+
+export const DISALLOWED_ROBOTS_PATHS = [
+  "/sign-in",
+  "/sign-up",
+  "/account",
+  "/admin",
+] as const;
+
+export const NOINDEX_ROBOTS: NonNullable<Metadata["robots"]> = {
+  index: false,
+  follow: false,
+  nocache: true,
+};
+
+export function buildAlternates(
+  canonical: string,
+): NonNullable<Metadata["alternates"]> {
+  return {
+    canonical,
+    types: SITE_ALTERNATE_TYPES,
+  };
+}
+
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+export function buildHomeJsonLd() {
+  const baseUrl = siteConfig.brand.url;
+  const organizationId = `${baseUrl}/#organization`;
+  const websiteId = `${baseUrl}/#website`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: "WootyWoot",
+        alternateName: siteConfig.brand.displayName,
+        url: baseUrl,
+        description: siteConfig.brand.description,
+        logo: `${baseUrl}/opengraph-image`,
+        sameAs: [
+          siteConfig.videosSection.channelUrl,
+          siteConfig.community.githubRepoUrl,
+          siteConfig.community.discordInviteUrl,
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: "WootyWoot",
+        alternateName: siteConfig.brand.displayName,
+        url: baseUrl,
+        description: siteConfig.brand.description,
+        publisher: {
+          "@id": organizationId,
+        },
+      },
+    ],
+  };
+}
+
 export const siteMetadata: Metadata = {
   metadataBase: new URL(siteConfig.brand.url),
   title: {
@@ -49,9 +116,7 @@ export const siteMetadata: Metadata = {
     description: siteConfig.brand.description,
   },
   alternates: {
-    types: {
-      "application/rss+xml": `${siteConfig.brand.url}/rss.xml`,
-    },
+    types: SITE_ALTERNATE_TYPES,
   },
 };
 
@@ -60,15 +125,17 @@ export function buildAddonMetadata(params: {
   title: string;
   description: string;
 }): Metadata {
+  const path = `/addons/${params.slug}`;
   return {
     title: params.title,
     description: params.description,
+    alternates: buildAlternates(path),
     openGraph: {
       type: "website",
       siteName: siteConfig.brand.displayName,
       title: params.title,
       description: params.description,
-      url: `/addons/${params.slug}`,
+      url: path,
       images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
@@ -86,15 +153,17 @@ export function buildGuideMetadata(params: {
   description: string;
   updatedAt?: string;
 }): Metadata {
+  const path = `/guides/${params.slug}`;
   return {
     title: params.title,
     description: params.description,
+    alternates: buildAlternates(path),
     openGraph: {
       type: "article",
       siteName: siteConfig.brand.displayName,
       title: params.title,
       description: params.description,
-      url: `/guides/${params.slug}`,
+      url: path,
       images: [DEFAULT_OG_IMAGE],
       ...(params.updatedAt ? { modifiedTime: params.updatedAt } : {}),
     },
@@ -114,15 +183,17 @@ export function buildVideoMetadata(params: {
   description: string;
   thumbnailUrl: string;
 }): Metadata {
+  const path = `/videos/${params.slug}`;
   return {
     title: params.seoTitle,
     description: params.description,
+    alternates: buildAlternates(path),
     openGraph: {
       type: "video.other",
       siteName: siteConfig.brand.displayName,
       title: params.cleanTitle,
       description: params.description,
-      url: `/videos/${params.slug}`,
+      url: path,
       images: [{ url: params.thumbnailUrl, alt: params.cleanTitle }],
     },
     twitter: {
