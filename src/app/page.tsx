@@ -56,6 +56,9 @@ export default async function HomePage() {
     latestLongVideos.length >= 3 ? latestLongVideos : videos
   ).slice(0, 3);
   const newestVideo = featuredVideos[0] ?? null;
+  const featuredGuides = guides.slice(0, 4);
+  const browseGuidesLabel =
+    guides.length > 4 ? `Browse all (${guides.length}) →` : "Browse all →";
   const homeJsonLd = buildHomeJsonLd();
 
   return (
@@ -231,7 +234,7 @@ export default async function HomePage() {
       </section>
 
       {/* Guides + Community & Accounts split */}
-      <section className="grid gap-5 lg:grid-cols-3">
+      <section className="grid items-start gap-5 lg:grid-cols-3">
         <div className="wooty-card flex flex-col justify-between p-6 lg:col-span-2">
           <div>
             <div className="flex items-center justify-between gap-2">
@@ -242,7 +245,7 @@ export default async function HomePage() {
                 href="/guides"
                 className="text-xs font-semibold text-purple hover:underline"
               >
-                Browse all →
+                {browseGuidesLabel}
               </Link>
             </div>
             <h2 className="mt-1 text-2xl font-bold text-ink">
@@ -252,9 +255,9 @@ export default async function HomePage() {
               Second-monitor guides paired with our videos and tools.
             </p>
 
-            {guides.length > 0 ? (
+            {featuredGuides.length > 0 ? (
               <ul className="mt-5 space-y-3">
-                {guides.map((guide) => (
+                {featuredGuides.map((guide) => (
                   <li key={guide.frontmatter.slug}>
                     <Link
                       href={`/guides/${guide.frontmatter.slug}`}
@@ -304,7 +307,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <aside className="wooty-grad-purple flex flex-col justify-between rounded-2xl border-2 border-outline p-6 text-cream shadow-lg">
+        <aside className="wooty-grad-purple flex flex-col self-start rounded-2xl border-2 border-outline p-6 text-cream shadow-lg lg:sticky lg:top-24">
           <div className="space-y-3">
             <p className="font-mono text-xs uppercase tracking-widest text-gold">
               Community
