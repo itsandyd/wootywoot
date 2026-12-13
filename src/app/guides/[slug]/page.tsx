@@ -8,24 +8,14 @@ import {
   User,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
-import {
-  getAddonDataBySlug,
-  getGuideDataBySlug,
-  getGuidesData,
-  getSiteData,
-} from "@/lib/data";
+import { getAddonDataBySlug, getGuideDataBySlug, getSiteData } from "@/lib/data";
 import { getGameName } from "@/lib/games";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
 import { LiteYouTubeEmbed } from "@/components/LiteYouTubeEmbed";
 import { MdxContent } from "@/components/MdxContent";
 
-export const revalidate = 300;
-
-export async function generateStaticParams() {
-  const guides = await getGuidesData();
-  return guides.map((guide) => ({ slug: guide.frontmatter.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

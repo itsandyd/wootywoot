@@ -19,7 +19,6 @@ import {
 } from "../../../../convex/lib/visibility";
 import {
   getAddonDataBySlug,
-  getAddonsData,
   getGuideDataBySlug,
   getSiteData,
 } from "@/lib/data";
@@ -31,18 +30,13 @@ import { CommentsSection } from "@/components/CommentsSection";
 import { CurseForgeButton } from "@/components/CurseForgeButton";
 import { MdxContent } from "@/components/MdxContent";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 const THEME_GRADIENTS = {
   portals: "wooty-grad-portals",
   lockpicking: "wooty-grad-lockpicking",
   wooty: "wooty-grad-purple",
 } as const;
-
-export async function generateStaticParams() {
-  const addons = await getAddonsData();
-  return addons.map((doc) => ({ slug: doc.frontmatter.slug }));
-}
 
 export async function generateMetadata({
   params,

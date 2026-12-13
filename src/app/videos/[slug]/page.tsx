@@ -18,7 +18,7 @@ import {
   getVideoNoteDataById,
   getVideoNotesData,
 } from "@/lib/data";
-import { fetchYouTubeVideos, getVideoBySlug } from "@/lib/youtube";
+import { getVideoBySlug } from "@/lib/youtube";
 import { formatVideoSeoTitle, getGameName } from "@/lib/games";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
@@ -26,19 +26,7 @@ import { VideoPlayerWithChapters } from "@/components/VideoPlayerWithChapters";
 import { VideoCard } from "@/components/VideoCard";
 import { MdxContent } from "@/components/MdxContent";
 
-export const revalidate = 300;
-
-export async function generateStaticParams() {
-  const [siteData, videoNotes] = await Promise.all([
-    getSiteData(),
-    getVideoNotesData(),
-  ]);
-  const { videos } = await fetchYouTubeVideos({
-    currentGame: siteData.currentGame,
-    videoNotes,
-  });
-  return videos.map((video) => ({ slug: video.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
