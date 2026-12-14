@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Palette } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Download,
+  Palette,
+} from "lucide-react";
 import { buildAlternates } from "@/lib/metadata";
 import {
   WootyLockpickingLogo,
@@ -59,6 +66,48 @@ export default function CommunityBuildPage() {
           giving every add-on its own silhouette and radial gradient color.
         </p>
       </header>
+
+      {/* How we build our add-ons + Agent Pack */}
+      <section
+        aria-labelledby="how-we-build-heading"
+        className="wooty-grad-purple rounded-2xl border-2 border-outline p-6 text-cream shadow-lg"
+      >
+        <div className="space-y-2.5">
+          <p className="font-mono text-xs uppercase tracking-widest text-gold">
+            AI Workflow &amp; Starter Pack
+          </p>
+          <h2
+            id="how-we-build-heading"
+            className="text-2xl font-bold text-cream"
+          >
+            How we build our add-ons
+          </h2>
+          <p className="max-w-2xl text-sm text-[#e8dcff]">
+            Want to build your own WoW add-on with an AI coding agent the way we
+            built Wooty Portals? Read our full step-by-step workflow — git
+            branches, offline LuaJIT tests, second-model reviews, and safe
+            releases — and grab the ready-made agent pack.
+          </p>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/guides/how-we-build-our-addons"
+            className="wooty-btn-gold px-4 py-2.5 text-sm"
+          >
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <span>Read the build guide</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <a
+            href="/downloads/agent-pack.zip"
+            download="agent-pack.zip"
+            className="wooty-btn-cream px-4 py-2.5 text-sm"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Download agent-pack.zip</span>
+          </a>
+        </div>
+      </section>
 
       {/* Logo system */}
       <section className="wooty-card space-y-5 p-6">

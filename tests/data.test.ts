@@ -193,9 +193,10 @@ describe("Draft visibility & public copy sanitization", () => {
     expect(source.todos).toHaveLength(2);
   });
 
-  test("public MDX content loaders expose all 5 published guides and 4 companion video notes cleanly", () => {
+  test("public MDX content loaders expose all 6 published guides and 4 companion video notes cleanly", () => {
     const expectedSlugs = [
       "blackmaw-hold-dungeon-guide",
+      "how-we-build-our-addons",
       "selling-portals-with-wooty-portals",
       "shapers-terrace-prep-guide",
       "wow-forever-dungeons-overview",
@@ -334,7 +335,9 @@ describe("Draft visibility & public copy sanitization", () => {
       "export const batch3PublishVideoGuides",
     );
     expect(batch3Start).toBeGreaterThan(-1);
-    const batch3Body = migrationsSource.slice(batch3Start);
+    const batch3End = migrationsSource.indexOf("\n});", batch3Start);
+    expect(batch3End).toBeGreaterThan(batch3Start);
+    const batch3Body = migrationsSource.slice(batch3Start, batch3End + 4);
 
     expect(batch3Body).not.toContain("ctx.db.delete");
     expect(batch3Body).not.toContain('"users"');

@@ -11,6 +11,7 @@
 import type * as community from "../community.js";
 import type * as content from "../content.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_buildAddonsGuide from "../lib/buildAddonsGuide.js";
 import type * as lib_portalsGuide from "../lib/portalsGuide.js";
 import type * as lib_rateLimit from "../lib/rateLimit.js";
 import type * as lib_videoGuidesBatch1 from "../lib/videoGuidesBatch1.js";
@@ -30,6 +31,7 @@ declare const fullApi: ApiFromModules<{
   community: typeof community;
   content: typeof content;
   "lib/auth": typeof lib_auth;
+  "lib/buildAddonsGuide": typeof lib_buildAddonsGuide;
   "lib/portalsGuide": typeof lib_portalsGuide;
   "lib/rateLimit": typeof lib_rateLimit;
   "lib/videoGuidesBatch1": typeof lib_videoGuidesBatch1;

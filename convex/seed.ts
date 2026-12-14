@@ -1,4 +1,5 @@
 import { internalMutation } from "./_generated/server";
+import { PUBLISHED_BUILD_ADDONS_GUIDE } from "./lib/buildAddonsGuide";
 import { PUBLISHED_PORTALS_GUIDE } from "./lib/portalsGuide";
 import {
   PUBLISHED_VIDEO_GUIDES_BATCH_1,
@@ -251,6 +252,7 @@ Download links, commands, and release notes will appear here once it launches. W
     const publishedGuides = [
       PUBLISHED_PORTALS_GUIDE,
       ...PUBLISHED_VIDEO_GUIDES_BATCH_1,
+      PUBLISHED_BUILD_ADDONS_GUIDE,
     ];
 
     for (const guide of publishedGuides) {

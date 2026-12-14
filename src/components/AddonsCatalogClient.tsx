@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Users, Wrench } from "lucide-react";
+import { ArrowRight, BookOpen, ShieldCheck, Users, Wrench } from "lucide-react";
 import type { GameConfig } from "@/site.config";
 import type { AddonFrontmatter } from "@/lib/content";
 import { AddonCard } from "@/components/AddonCard";
@@ -120,6 +120,13 @@ export function AddonsCatalogClient({
               </p>
             </div>
             <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link
+                href="/guides/how-we-build-our-addons"
+                className="wooty-btn-gold px-4 py-2 text-sm"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>How we build ours</span>
+              </Link>
               <Link
                 href="/community/build"
                 className="wooty-btn-cream px-4 py-2 text-sm"

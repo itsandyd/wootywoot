@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
+  Download,
+  FileText,
   Puzzle,
   User,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
 import { getAddonDataBySlug, getGuideDataBySlug, getSiteData } from "@/lib/data";
 import { getGameName } from "@/lib/games";
+import { getGuideDownloadPack } from "@/lib/guide-downloads";
 import { buildGuideMetadata } from "@/lib/metadata";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
@@ -50,6 +53,7 @@ export default async function GuideDetailPage({
   if (!guide) notFound();
 
   const { frontmatter: fm, content } = guide;
+  const downloadPack = getGuideDownloadPack(fm.slug);
   const relatedAddons = (
     await Promise.all(
       fm.relatedAddonSlugs.map((addonSlug) => getAddonDataBySlug(addonSlug)),
@@ -136,6 +140,59 @@ export default async function GuideDetailPage({
               Open full video page with chapters →
             </Link>
           </p>
+        </section>
+      )}
+
+      {downloadPack && (
+        <section
+          aria-labelledby="guide-download-pack-heading"
+          className="wooty-grad-purple rounded-2xl border-2 border-outline p-6 text-cream shadow-lg"
+        >
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <p className="font-mono text-xs uppercase tracking-widest text-gold">
+                {downloadPack.eyebrow}
+              </p>
+              <h2
+                id="guide-download-pack-heading"
+                className="text-xl font-bold text-cream sm:text-2xl"
+              >
+                {downloadPack.title}
+              </h2>
+              <p className="max-w-xl text-sm text-[#e8dcff]">
+                {downloadPack.description}
+              </p>
+            </div>
+
+            <a
+              href={downloadPack.href}
+              download={downloadPack.filename}
+              className="wooty-btn-gold shrink-0 px-5 py-2.5 text-sm"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{downloadPack.buttonLabel}</span>
+            </a>
+          </div>
+
+          <div className="mt-5 border-t border-cream/15 pt-4">
+            <p className="text-xs font-semibold text-[#d7c6ff]">
+              Includes {downloadPack.files.length} Markdown files:
+            </p>
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {downloadPack.files.map((file) => (
+                <li
+                  key={file}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cream/20 bg-black/25 px-2.5 py-1 font-mono text-xs text-cream"
+                >
+                  <FileText
+                    className="h-3.5 w-3.5 text-gold"
+                    aria-hidden="true"
+                  />
+                  <span>{file}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 

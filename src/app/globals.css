@@ -336,6 +336,23 @@ h4,
   font-size: 0.88em;
 }
 
+.wooty-prose pre {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.15rem;
+  background-color: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  overflow-x: auto;
+}
+
+.wooty-prose pre code {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: 0.9em;
+}
+
 .wooty-prose blockquote {
   margin: 1.25rem 0;
   padding: 0.9rem 1.15rem;
