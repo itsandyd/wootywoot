@@ -3,16 +3,16 @@ export const PUBLISHED_BUILD_ADDONS_GUIDE = {
   title: "How we build our add-ons",
   game: "wow-forever",
   summary:
-    "Make your own WoW add-on with an AI agent — our git, offline LuaJIT testing, second-model review, and careful release workflow, plus the downloadable agent pack.",
+    "Make your own WoW add-on with an AI agent — our Obsidian project notes, git, offline LuaJIT testing, second-model review, and careful release workflow, plus the downloadable agent pack.",
   topic: "Add-ons",
   draft: false,
-  updatedAt: "2026-12-14",
+  updatedAt: "2026-12-15",
   author: "Wooty",
-  readingTime: "4 min read",
+  readingTime: "5 min read",
   videoId: undefined as string | undefined,
   relatedAddonSlugs: ["wooty-portals"],
   todos: [] as string[],
-  bodyMarkdown: `Wooty Portals is 100% vibe coded, and Wooty Enchanting, which is nearly ready for release, was built the same way. We describe what we want, and an AI agent writes the Lua. That works because of a few simple habits: git, tests, a second opinion and a careful release. Here's how to do the same for your first add-on.
+  bodyMarkdown: `Wooty Portals is 100% vibe coded, and Wooty Enchanting, which is nearly ready for release, was built the same way. We describe what we want, and an AI agent writes the Lua. That works because of a few simple habits: shared notes, git, tests, a second opinion and a careful release. Here's how to do the same for your first add-on.
 
 ## 1. Set up your agent with the pack
 
@@ -20,17 +20,29 @@ Download the [agent pack](/downloads/agent-pack.zip) and unzip it into your add-
 
 Keep your work folder separate from the game's \`Interface/AddOns\` folder. Your agent works in the work folder. A build only goes into the game when you want to test it, and the agent backs up the old copy first.
 
-## 2. One change per branch
+## 2. Keep project memory in an Obsidian vault
+
+AI chats reset or get summarized, so a fresh session can forget past bugs, undo your choices, or repeat mistakes.
+
+We solve that by keeping project notes in an [Obsidian](https://obsidian.md) vault. A vault is just a plain folder of Markdown files: you can browse and edit it in Obsidian, and any coding agent can read or append to the files directly, with no special plugins needed. Three notes cover almost everything:
+
+- **Daily journal (\`journal/YYYY-MM-DD.md\`):** an append-only log of what changed, what broke, what was tested in game, and what's waiting.
+- **Decisions (\`decisions.md\`):** records your product and UX calls so a later agent doesn't quietly reverse them.
+- **Lessons (\`lessons.md\`):** turns real bugs and slips into permanent checks every agent reads *before* writing code.
+
+The agent pack includes \`memory.md\` with starter templates for all three, and \`AGENTS.md\` and \`workflow.md\` tell your agent to read the notes first and append to today's journal after each task.
+
+## 3. One change per branch
 
 Ask for one thing at a time, like "show a button on the minimap" or "fix the error when I log in". The agent makes a new git branch for each change. If an idea doesn't work out, you delete the branch, and your add-on is exactly as it was.
 
-## 3. Write a test that fails on the old code
+## 4. Write a test that fails on the old code
 
 Before the agent fixes a bug, it writes a test that shows the bug. Then it runs that test against the old code to prove it fails. A test that passes on the old code isn't testing the bug.
 
 For example, in Wooty Portals 2.2.2, the trade-lockup fix came with a test that failed on 2.2.1 and passes on 2.2.2.
 
-## 4. Run the offline tests
+## 5. Run the offline tests
 
 You can't run World of Warcraft in a test tool, but you can fake the parts your add-on uses. The pack shows your agent how to build a small pretend game client in plain Lua, with chat, a party, timers, clicks and combat. Your real add-on files load into it. Tests run in a second with [LuaJIT](https://luajit.org):
 
@@ -40,21 +52,21 @@ for f in tests/*_test.lua; do luajit "$f"; done
 
 Every test runs before every commit. The suite grows with the add-on: Wooty Portals now has more than 5,000 checks.
 
-## 5. Get a second-model review
+## 6. Get a second-model review
 
 When the change is done, have a different AI model review it. Give the reviewer the change itself, not the first agent's explanation of why it's right. A second model catches what the first one talked itself into. The agent fixes every finding, each with its own test, and sends the fixes back for another look if there were several.
 
-## 6. Make a test build
+## 7. Make a test build
 
 The agent builds a zip with a script, never by hand. The script packs only the files the add-on needs, checks every Lua file, and refuses to build if anything personal slipped in, like your character's name or a file path from your computer.
 
 Then you try it in the game. Check the add-on's version first, so you know the new build is the one that loaded. Tell the agent what you saw, and if there was an error, paste it in. The game always has the final word: if it disagrees with the tests, the tests get fixed too.
 
-## 7. Release only when you say go
+## 8. Release only when you say go
 
 Your agent reports what changed, the test results and the review results, then waits. Nothing goes out until you say yes to that exact version. If the agent changes anything after your yes, it asks again.
 
-## 8. Publish to CurseForge and a public repo
+## 9. Publish to CurseForge and a public repo
 
 After your go, the agent:
 

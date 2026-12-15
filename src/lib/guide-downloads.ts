@@ -14,12 +14,13 @@ export const GUIDE_DOWNLOAD_PACKS: Readonly<Record<string, GuideDownloadPack>> =
       eyebrow: "Agent Pack · ZIP Download",
       title: "Grab the Agent Pack",
       description:
-        "Unzip agent-pack.zip into your add-on folder and point your AI coding agent at AGENTS.md first.",
+        "Unzip agent-pack.zip into your add-on folder and point your AI coding agent at AGENTS.md first — includes Obsidian project memory templates.",
       href: "/downloads/agent-pack.zip",
       filename: "agent-pack.zip",
       buttonLabel: "Download agent-pack.zip",
       files: [
         "AGENTS.md",
+        "memory.md",
         "workflow.md",
         "testing.md",
         "release.md",

@@ -283,3 +283,55 @@ export const batch4PublishBuildAddonsGuide = internalMutation({
     };
   },
 });
+
+/**
+ * Batch 5 migration: updates `how-we-build-our-addons` in Convex with the
+ * Obsidian project memory section (Step 2) and updated metadata.
+ *
+ * Idempotent and non-destructive:
+ * - Upserts ONLY `how-we-build-our-addons` in `guides`.
+ * - Zero `ctx.db.delete(...)` calls.
+ * - Zero user record changes.
+ * - Leaves all other guides untouched.
+ *
+ * Run against dev:  bunx convex run migrations:batch5UpdateBuildAddonsGuideObsidian
+ * Run against prod: bunx convex run --prod migrations:batch5UpdateBuildAddonsGuideObsidian
+ */
+export const batch5UpdateBuildAddonsGuideObsidian = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db
+      .query("guides")
+      .withIndex("by_slug", (q) =>
+        q.eq("slug", PUBLISHED_BUILD_ADDONS_GUIDE.slug),
+      )
+      .unique();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        title: PUBLISHED_BUILD_ADDONS_GUIDE.title,
+        game: PUBLISHED_BUILD_ADDONS_GUIDE.game,
+        summary: PUBLISHED_BUILD_ADDONS_GUIDE.summary,
+        topic: PUBLISHED_BUILD_ADDONS_GUIDE.topic,
+        draft: PUBLISHED_BUILD_ADDONS_GUIDE.draft,
+        updatedAt: PUBLISHED_BUILD_ADDONS_GUIDE.updatedAt,
+        author: PUBLISHED_BUILD_ADDONS_GUIDE.author,
+        readingTime: PUBLISHED_BUILD_ADDONS_GUIDE.readingTime,
+        videoId: PUBLISHED_BUILD_ADDONS_GUIDE.videoId,
+        relatedAddonSlugs: PUBLISHED_BUILD_ADDONS_GUIDE.relatedAddonSlugs,
+        todos: PUBLISHED_BUILD_ADDONS_GUIDE.todos,
+        bodyMarkdown: PUBLISHED_BUILD_ADDONS_GUIDE.bodyMarkdown,
+      });
+      return {
+        action: "patched" as const,
+        slug: PUBLISHED_BUILD_ADDONS_GUIDE.slug,
+      };
+    }
+
+    await ctx.db.insert("guides", PUBLISHED_BUILD_ADDONS_GUIDE);
+    return {
+      action: "inserted" as const,
+      slug: PUBLISHED_BUILD_ADDONS_GUIDE.slug,
+    };
+  },
+});
