@@ -6,7 +6,7 @@ export const PUBLISHED_BUILD_ADDONS_GUIDE = {
     "Make your own WoW add-on with an AI agent — our Obsidian project notes, git, offline LuaJIT testing, second-model review, and careful release workflow, plus the downloadable agent pack.",
   topic: "Add-ons",
   draft: false,
-  updatedAt: "2026-12-15",
+  updatedAt: "2026-12-16",
   author: "Wooty",
   readingTime: "5 min read",
   videoId: undefined as string | undefined,
@@ -30,7 +30,7 @@ We solve that by keeping project notes in an [Obsidian](https://obsidian.md) vau
 - **Decisions (\`decisions.md\`):** records your product and UX calls so a later agent doesn't quietly reverse them.
 - **Lessons (\`lessons.md\`):** turns real bugs and slips into permanent checks every agent reads *before* writing code.
 
-The agent pack includes \`memory.md\` with starter templates for all three, and \`AGENTS.md\` and \`workflow.md\` tell your agent to read the notes first and append to today's journal after each task.
+In \`agent-pack.zip\`, \`AGENTS.md\`, \`rules.md\`, and \`PLAYBOOK.md\` cover our working rules, journaling habits, and lessons — telling your agent to read them first and append a dated journal entry after each task.
 
 ## 3. One change per branch
 

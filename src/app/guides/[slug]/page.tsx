@@ -176,7 +176,7 @@ export default async function GuideDetailPage({
 
           <div className="mt-5 border-t border-cream/15 pt-4">
             <p className="text-xs font-semibold text-[#d7c6ff]">
-              Includes {downloadPack.files.length} Markdown files:
+              Includes {downloadPack.files.length} files:
             </p>
             <ul className="mt-2.5 flex flex-wrap gap-2">
               {downloadPack.files.map((file) => (

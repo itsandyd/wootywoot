@@ -335,3 +335,56 @@ export const batch5UpdateBuildAddonsGuideObsidian = internalMutation({
     };
   },
 });
+
+/**
+ * Batch 6 migration: updates `how-we-build-our-addons` in Convex to match the
+ * real Wooty Portals 2.2.2 `agent-pack.zip` (`AGENTS.md`, `rules.md`,
+ * `PLAYBOOK.md`, tests, and release tooling) and `updatedAt: "2026-12-16"`.
+ *
+ * Idempotent and non-destructive:
+ * - Upserts ONLY `how-we-build-our-addons` in `guides`.
+ * - Zero `ctx.db.delete(...)` calls.
+ * - Zero user record changes.
+ * - Leaves all other guides untouched.
+ *
+ * Run against dev:  bunx convex run migrations:batch6UpdateBuildAddonsGuideRealPack
+ * Run against prod: bunx convex run --prod migrations:batch6UpdateBuildAddonsGuideRealPack
+ */
+export const batch6UpdateBuildAddonsGuideRealPack = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db
+      .query("guides")
+      .withIndex("by_slug", (q) =>
+        q.eq("slug", PUBLISHED_BUILD_ADDONS_GUIDE.slug),
+      )
+      .unique();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        title: PUBLISHED_BUILD_ADDONS_GUIDE.title,
+        game: PUBLISHED_BUILD_ADDONS_GUIDE.game,
+        summary: PUBLISHED_BUILD_ADDONS_GUIDE.summary,
+        topic: PUBLISHED_BUILD_ADDONS_GUIDE.topic,
+        draft: PUBLISHED_BUILD_ADDONS_GUIDE.draft,
+        updatedAt: PUBLISHED_BUILD_ADDONS_GUIDE.updatedAt,
+        author: PUBLISHED_BUILD_ADDONS_GUIDE.author,
+        readingTime: PUBLISHED_BUILD_ADDONS_GUIDE.readingTime,
+        videoId: PUBLISHED_BUILD_ADDONS_GUIDE.videoId,
+        relatedAddonSlugs: PUBLISHED_BUILD_ADDONS_GUIDE.relatedAddonSlugs,
+        todos: PUBLISHED_BUILD_ADDONS_GUIDE.todos,
+        bodyMarkdown: PUBLISHED_BUILD_ADDONS_GUIDE.bodyMarkdown,
+      });
+      return {
+        action: "patched" as const,
+        slug: PUBLISHED_BUILD_ADDONS_GUIDE.slug,
+      };
+    }
+
+    await ctx.db.insert("guides", PUBLISHED_BUILD_ADDONS_GUIDE);
+    return {
+      action: "inserted" as const,
+      slug: PUBLISHED_BUILD_ADDONS_GUIDE.slug,
+    };
+  },
+});
