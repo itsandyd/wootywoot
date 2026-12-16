@@ -14,7 +14,7 @@ export const GUIDE_DOWNLOAD_PACKS: Readonly<Record<string, GuideDownloadPack>> =
       eyebrow: "Agent Pack · ZIP Download",
       title: "Grab the Agent Pack",
       description:
-        "The real files we use to build Wooty Portals (from the 2.2.2 release, scrubbed for public use) — rules, playbook, release checklist, offline LuaJIT fake WoW client and tests, release zip builder, and GitHub Actions check. Unzip agent-pack.zip and point your coding agent at AGENTS.md.",
+        "The real files we use to build Wooty Portals (from the 2.3.1 release, scrubbed for public use) — rules, playbook, release checklist, offline LuaJIT fake WoW client and tests, release zip builder, and GitHub Actions check. Unzip agent-pack.zip and point your coding agent at AGENTS.md.",
       href: "/downloads/agent-pack.zip",
       filename: "agent-pack.zip",
       buttonLabel: "Download agent-pack.zip",

@@ -14,9 +14,9 @@ import {
 } from "../src/lib/metadata";
 import { PUBLISHED_BUILD_ADDONS_GUIDE } from "../convex/lib/buildAddonsGuide";
 
-const EXPECTED_ZIP_SIZE = 43_813;
+const EXPECTED_ZIP_SIZE = 43_818;
 const EXPECTED_ZIP_SHA256 =
-  "eda6d26002036cbdb9d09cf1f2673b87b5178b34e7267375f66bb07f2d8e6752";
+  "dd0ee751acf6e5f8572c0a4244a4cf66671c0ba0e6928457c227d962016aba41";
 
 const EXPECTED_PACK_FILES = [
   "AGENTS.md",
@@ -180,7 +180,7 @@ describe("How we build our add-ons guide & agent-pack.zip", () => {
     expect(serialized.toLowerCase()).not.toContain("andy bot");
   });
 
-  test("public/downloads/agent-pack.zip matches exact Wooty Portals 2.2.2 SHA-256, byte size, 12 files, and clean contents", () => {
+  test("public/downloads/agent-pack.zip matches exact Wooty Portals 2.3.1 SHA-256, byte size, 12 files, and clean contents", () => {
     const zipPath = path.join(
       process.cwd(),
       "public/downloads/agent-pack.zip",
@@ -219,6 +219,7 @@ describe("How we build our add-ons guide & agent-pack.zip", () => {
 
     // Core entry points & README match expected real-pack files
     const readmeText = byRelPath.get("README.md")!;
+    expect(readmeText).toContain("from the 2.3.1");
     expect(readmeText).toContain("AGENTS.md");
     expect(readmeText).toContain("rules.md");
     expect(readmeText).toContain("PLAYBOOK.md");
@@ -278,6 +279,8 @@ describe("How we build our add-ons guide & agent-pack.zip", () => {
     expect(pack!.filename).toBe("agent-pack.zip");
     expect(pack!.description).toContain("AGENTS.md");
     expect(pack!.description).toContain("Wooty Portals");
+    expect(pack!.description).toContain("2.3.1");
+    expect(pack!.description).not.toContain("2.2.2");
     expect(pack!.files).toEqual([...EXPECTED_PACK_FILES]);
     expect(getGuideDownloadPack("non-existent-guide")).toBeNull();
 
