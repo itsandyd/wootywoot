@@ -53,11 +53,11 @@ export function VideoPlayerWithChapters({
         aria-label="Video and chapters"
         className="grid gap-5 lg:grid-cols-12 lg:items-start"
       >
-        <div className="space-y-2 lg:col-span-7">
+        <div className="min-w-0 space-y-2 lg:col-span-7">
           {player}
         </div>
 
-        <aside className="wooty-card flex flex-col p-4 sm:p-5 lg:col-span-5">
+        <aside className="wooty-card min-w-0 flex flex-col p-4 sm:p-5 lg:col-span-5">
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-2.5">
             <div className="flex items-center gap-2">
               {hasChapters ? (

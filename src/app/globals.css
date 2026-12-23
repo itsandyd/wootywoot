@@ -274,6 +274,8 @@ h4,
   font-size: 1.04rem;
   line-height: 1.75;
   color: var(--ink);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .wooty-prose h2 {
@@ -372,16 +374,27 @@ h4,
   font-size: 0.95rem;
 }
 
+.wooty-prose .wooty-table-scroll table {
+  margin: 0;
+}
+
+.wooty-prose .wooty-mobile-table-card code {
+  background-color: var(--surface);
+}
+
 .wooty-prose th,
 .wooty-prose td {
   border-bottom: 1px solid var(--line);
   padding: 0.65rem 0.75rem;
   text-align: left;
+  vertical-align: top;
 }
 
 .wooty-prose th {
   font-family: var(--font-fredoka), Fredoka, sans-serif;
+  font-weight: 600;
   color: var(--muted);
+  border-bottom-width: 1.5px;
 }
 
 @media (prefers-reduced-motion: reduce) {

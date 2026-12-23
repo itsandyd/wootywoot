@@ -245,7 +245,7 @@ export default async function GuideDetailPage({
         </section>
       )}
 
-      <div className="wooty-card p-6 sm:p-8">
+      <div className="wooty-card min-w-0 p-5 sm:p-8">
         <MdxContent source={content} />
       </div>
 

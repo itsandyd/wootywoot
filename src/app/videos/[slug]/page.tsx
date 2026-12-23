@@ -210,7 +210,7 @@ export default async function VideoDetailPage({
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           {videoNote && (
             <section className="wooty-card p-6">
               <div className="mb-2 flex items-center gap-2">

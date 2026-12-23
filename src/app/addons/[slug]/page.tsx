@@ -247,7 +247,7 @@ export default async function AddonDetailPage({
 
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Main Column */}
-        <div className="space-y-8 lg:col-span-2">
+        <div className="min-w-0 space-y-8 lg:col-span-2">
           {/* What it does */}
           {publicHighlights.length > 0 && (
             <section className="wooty-card p-6">
