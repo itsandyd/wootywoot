@@ -3,7 +3,7 @@ export const PUBLISHED_BUILD_ADDONS_GUIDE = {
   title: "How we build our add-ons",
   game: "wow-forever",
   summary:
-    "Make your own WoW add-on with an AI agent — our Obsidian project notes, git, offline LuaJIT testing, second-model review, and careful release workflow, plus the downloadable agent pack.",
+    "Build WoW add-ons with an AI agent safely: unzip the 12-file agent-pack.zip, keep Obsidian memory (journal, decisions, lessons), run offline LuaJIT tests (5,000+ checks in Wooty Portals), get a second-model review, and ship only on your go.",
   topic: "Add-ons",
   draft: false,
   updatedAt: "2026-12-16",
@@ -12,6 +12,40 @@ export const PUBLISHED_BUILD_ADDONS_GUIDE = {
   videoId: undefined as string | undefined,
   relatedAddonSlugs: ["wooty-portals"],
   todos: [] as string[],
+  ogChips: ["12-File Agent Pack", "Offline LuaJIT Tests", "2nd-Model Review"],
+  tldr: [
+    "**Starter pack:** Unzip **agent-pack.zip** (12 real files from Wooty Portals 2.3.1) into a separate work folder and tell your agent to read **AGENTS.md** first.",
+    "**Project memory:** Keep plain Markdown notes in **Obsidian** — daily **journal/YYYY-MM-DD.md**, **decisions.md**, and **lessons.md** — so fresh sessions never repeat bugs.",
+    "**Offline LuaJIT tests:** Write a failing test first, then run your full suite in a second with **LuaJIT** (**5,000+ checks** in Wooty Portals).",
+    "**Review & release gate:** Run a **second-model review** on the diff, build zips via script, test in-game, and release **only when you say go**.",
+  ],
+  callouts: [
+    {
+      label: "Setup",
+      items: [
+        "Keep your work folder separate from **Interface/AddOns** so test builds never overwrite working copies unbacked.",
+        "Unzip **agent-pack.zip** and point your agent at **AGENTS.md**, **rules.md**, and **PLAYBOOK.md**.",
+      ],
+    },
+    {
+      label: "Daily Loop",
+      items: [
+        "Request **one change per git branch** so bad ideas can be dropped cleanly.",
+        "Write a **reproduction test that fails on the old code**, then run all **LuaJIT** tests before every commit.",
+      ],
+    },
+    {
+      label: "Before Release",
+      items: [
+        "Send the raw diff to a **different AI model** for an independent review.",
+        "Build the zip with **tools/build_release.py** (checks every Lua file and blocks personal paths), verify the version in-game, then publish only after your go.",
+      ],
+    },
+  ],
+  inGameCallout: {
+    label: "Offline LuaJIT Test Command",
+    text: 'for f in tests/*_test.lua; do luajit "$f"; done',
+  },
   bodyMarkdown: `Wooty Portals is 100% vibe coded, and Wooty Enchanting, which is nearly ready for release, was built the same way. We describe what we want, and an AI agent writes the Lua. That works because of a few simple habits: shared notes, git, tests, a second opinion and a careful release. Here's how to do the same for your first add-on.
 
 ## 1. Set up your agent with the pack

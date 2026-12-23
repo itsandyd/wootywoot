@@ -1,10 +1,25 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server";
 
-export default clerkMiddleware();
+const clerkHandler = clerkMiddleware();
+
+export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (
+    !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() ||
+    !process.env.CLERK_SECRET_KEY?.trim()
+  ) {
+    return NextResponse.next();
+  }
+  return clerkHandler(request, event);
+}
 
 export const config = {
   matcher: [
-    "/((?!_next|opengraph-image|twitter-image|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/((?!_next|[^?]*opengraph-image|[^?]*twitter-image|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],
 };

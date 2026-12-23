@@ -2,6 +2,29 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { siteConfig } from "@/site.config";
+import {
+  isValidGuideTopic,
+  normalizeGuideTopic,
+  slugifyHeading,
+  VALID_GUIDE_TOPICS,
+  type GuideCalloutGroup,
+  type GuideInGameCallout,
+  type GuideSectionLink,
+  type GuideTopic,
+  type GuideVideoChapter,
+} from "@/lib/guide-topics";
+
+export {
+  isValidGuideTopic,
+  normalizeGuideTopic,
+  slugifyHeading,
+  VALID_GUIDE_TOPICS,
+  type GuideCalloutGroup,
+  type GuideInGameCallout,
+  type GuideSectionLink,
+  type GuideTopic,
+  type GuideVideoChapter,
+};
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
 
@@ -63,13 +86,6 @@ export interface AddonDoc {
   content: string;
 }
 
-export type GuideTopic =
-  | "Add-ons"
-  | "Dungeons"
-  | "Classes"
-  | "Leveling"
-  | "PvP";
-
 export interface GuideFrontmatter {
   slug: string;
   title: string;
@@ -83,6 +99,11 @@ export interface GuideFrontmatter {
   videoId: string | null;
   relatedAddonSlugs: string[];
   todos: string[];
+  tldr?: string[];
+  callouts?: GuideCalloutGroup[];
+  inGameCallout?: GuideInGameCallout;
+  ogChips?: string[];
+  videoChapters?: GuideVideoChapter[];
 }
 
 export interface GuideDoc {
@@ -180,6 +201,154 @@ export function getAddonBySlug(
   );
 }
 
+function sanitizeStringList(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const cleaned = value
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+  return cleaned.length > 0 ? cleaned : undefined;
+}
+
+function sanitizeGuideCallouts(value: unknown): GuideCalloutGroup[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const groups: GuideCalloutGroup[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") continue;
+    const raw = entry as { label?: unknown; items?: unknown };
+    const label = typeof raw.label === "string" ? raw.label.trim() : "";
+    const items = sanitizeStringList(raw.items);
+    if (label && items && items.length > 0) {
+      groups.push({ label, items });
+    }
+  }
+  return groups.length > 0 ? groups : undefined;
+}
+
+function sanitizeInGameCallout(
+  value: unknown,
+): GuideInGameCallout | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as { label?: unknown; text?: unknown };
+  const text = typeof raw.text === "string" ? raw.text.trim() : "";
+  if (!text) return undefined;
+  const label =
+    typeof raw.label === "string" && raw.label.trim()
+      ? raw.label.trim()
+      : undefined;
+  return label ? { label, text } : { text };
+}
+
+function sanitizeVideoChapters(
+  value: unknown,
+): GuideVideoChapter[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const chapters: GuideVideoChapter[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") continue;
+    const raw = entry as {
+      timestamp?: unknown;
+      seconds?: unknown;
+      label?: unknown;
+    };
+    const timestamp =
+      typeof raw.timestamp === "string" ? raw.timestamp.trim() : "";
+    const label = typeof raw.label === "string" ? raw.label.trim() : "";
+    const seconds = typeof raw.seconds === "number" ? raw.seconds : NaN;
+    if (timestamp && label && Number.isFinite(seconds) && seconds >= 0) {
+      chapters.push({ timestamp, seconds, label });
+    }
+  }
+  return chapters.length > 0 ? chapters : undefined;
+}
+
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[`*_~]/g, "")
+    .trim();
+}
+
+export function extractGuideSections(markdown: string): GuideSectionLink[] {
+  const sections: GuideSectionLink[] = [];
+  const seen = new Map<string, number>();
+  let inFence = false;
+
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (/^```/.test(trimmed)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+
+    const match = trimmed.match(/^##\s+(.+?)\s*#*$/);
+    if (!match) continue;
+
+    const title = stripInlineMarkdown(match[1]);
+    const baseId = slugifyHeading(title);
+    if (!title || !baseId) continue;
+
+    const count = seen.get(baseId) ?? 0;
+    seen.set(baseId, count + 1);
+    const id = count === 0 ? baseId : `${baseId}-${count + 1}`;
+    sections.push({ id, title });
+  }
+
+  return sections;
+}
+
+export function parseGuideFrontmatter(
+  data: Record<string, unknown>,
+  fallbackSlug: string,
+): GuideFrontmatter {
+  const fm = data as Partial<GuideFrontmatter>;
+  const tldr = sanitizeStringList(fm.tldr);
+  const callouts = sanitizeGuideCallouts(fm.callouts);
+  const inGameCallout = sanitizeInGameCallout(fm.inGameCallout);
+  const ogChips = sanitizeStringList(fm.ogChips);
+  const videoChapters = sanitizeVideoChapters(fm.videoChapters);
+
+  return {
+    slug: typeof fm.slug === "string" && fm.slug.trim() ? fm.slug.trim() : fallbackSlug,
+    title: typeof fm.title === "string" && fm.title.trim() ? fm.title.trim() : fallbackSlug,
+    game:
+      typeof fm.game === "string" && fm.game.trim()
+        ? fm.game.trim()
+        : siteConfig.currentGame,
+    summary: typeof fm.summary === "string" ? fm.summary.trim() : "",
+    topic: normalizeGuideTopic(fm.topic),
+    draft: Boolean(fm.draft),
+    updatedAt:
+      typeof fm.updatedAt === "string" && fm.updatedAt.trim()
+        ? fm.updatedAt.trim()
+        : "2026-12-13",
+    author:
+      typeof fm.author === "string" && fm.author.trim()
+        ? fm.author.trim()
+        : "Wooty",
+    readingTime:
+      typeof fm.readingTime === "string" && fm.readingTime.trim()
+        ? fm.readingTime.trim()
+        : "Draft",
+    videoId:
+      typeof fm.videoId === "string" && fm.videoId.trim()
+        ? fm.videoId.trim()
+        : null,
+    relatedAddonSlugs: Array.isArray(fm.relatedAddonSlugs)
+      ? fm.relatedAddonSlugs.filter((s): s is string => typeof s === "string")
+      : [],
+    todos: Array.isArray(fm.todos)
+      ? fm.todos.filter((s): s is string => typeof s === "string")
+      : [],
+    ...(tldr ? { tldr } : {}),
+    ...(callouts ? { callouts } : {}),
+    ...(inGameCallout ? { inGameCallout } : {}),
+    ...(ogChips ? { ogChips } : {}),
+    ...(videoChapters ? { videoChapters } : {}),
+  };
+}
+
 export function getAllGuides(options?: ContentQueryOptions): GuideDoc[] {
   const includeDrafts = options?.includeDrafts ?? false;
   const files = readMdxDirectory("guides");
@@ -187,28 +356,11 @@ export function getAllGuides(options?: ContentQueryOptions): GuideDoc[] {
   const docs = files
     .map(({ slug, raw }) => {
       const { data, content } = matter(raw);
-      const fm = data as Partial<GuideFrontmatter>;
-
       return {
-        frontmatter: {
-          slug: fm.slug ?? slug,
-          title: fm.title ?? slug,
-          game:
-            typeof fm.game === "string" && fm.game.trim()
-              ? fm.game.trim()
-              : siteConfig.currentGame,
-          summary: fm.summary ?? "",
-          topic: fm.topic ?? "Add-ons",
-          draft: Boolean(fm.draft),
-          updatedAt: fm.updatedAt ?? "2026-12-13",
-          author: fm.author ?? "Wooty",
-          readingTime: fm.readingTime ?? "Draft",
-          videoId: fm.videoId ?? null,
-          relatedAddonSlugs: Array.isArray(fm.relatedAddonSlugs)
-            ? fm.relatedAddonSlugs
-            : [],
-          todos: Array.isArray(fm.todos) ? fm.todos : [],
-        },
+        frontmatter: parseGuideFrontmatter(
+          data as Record<string, unknown>,
+          slug,
+        ),
         content,
       };
     })

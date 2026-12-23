@@ -95,6 +95,31 @@ export default defineSchema({
     relatedAddonSlugs: v.array(v.string()),
     todos: v.array(v.string()),
     bodyMarkdown: v.string(),
+    tldr: v.optional(v.array(v.string())),
+    callouts: v.optional(
+      v.array(
+        v.object({
+          label: v.string(),
+          items: v.array(v.string()),
+        }),
+      ),
+    ),
+    inGameCallout: v.optional(
+      v.object({
+        label: v.optional(v.string()),
+        text: v.string(),
+      }),
+    ),
+    ogChips: v.optional(v.array(v.string())),
+    videoChapters: v.optional(
+      v.array(
+        v.object({
+          timestamp: v.string(),
+          seconds: v.number(),
+          label: v.string(),
+        }),
+      ),
+    ),
   })
     .index("by_slug", ["slug"])
     .index("by_game", ["game"])

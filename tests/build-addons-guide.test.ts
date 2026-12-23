@@ -7,8 +7,7 @@ import { getGuideBySlug } from "../src/lib/content";
 import { getGuideDownloadPack } from "../src/lib/guide-downloads";
 import {
   buildGuideMetadata,
-  DEFAULT_OG_IMAGE,
-  DEFAULT_TWITTER_IMAGE,
+  buildGuideOgImage,
   SITE_ALTERNATE_TYPES,
   siteMetadata,
 } from "../src/lib/metadata";
@@ -320,13 +319,17 @@ describe("How we build our add-ons guide & agent-pack.zip", () => {
     expect(resolvedCanonical).toBe(
       "https://wootywoot.com/guides/how-we-build-our-addons",
     );
+    const expectedOgImage = buildGuideOgImage(
+      "how-we-build-our-addons",
+      "How we build our add-ons",
+    );
     expect(meta.openGraph?.url).toBe("/guides/how-we-build-our-addons");
-    expect(meta.openGraph?.images).toEqual([DEFAULT_OG_IMAGE]);
+    expect(meta.openGraph?.images).toEqual([expectedOgImage]);
     expect((meta.twitter as { card?: string }).card).toBe(
       "summary_large_image",
     );
     expect((meta.twitter as { images?: unknown[] }).images).toEqual([
-      DEFAULT_TWITTER_IMAGE,
+      expectedOgImage,
     ]);
   });
 

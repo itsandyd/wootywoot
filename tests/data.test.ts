@@ -205,6 +205,8 @@ describe("Draft visibility & public copy sanitization", () => {
     const validTopics = new Set([
       "Add-ons",
       "Dungeons",
+      "Raids",
+      "Patches",
       "Classes",
       "Leveling",
       "PvP",

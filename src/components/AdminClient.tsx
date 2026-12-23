@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import { useConvexEnabled } from "@/components/Providers";
+import { VALID_GUIDE_TOPICS } from "@/lib/guide-topics";
 import { getConvexErrorMessage } from "@/lib/convex-error";
 
 type AdminTab = "games" | "addons" | "guides" | "resources" | "submissions";
@@ -608,13 +609,11 @@ function AdminClientInner() {
                   onChange={(e) => setGuideTopic(e.target.value)}
                   className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-ink"
                 >
-                  {["Add-ons", "Dungeons", "Classes", "Leveling", "PvP"].map(
-                    (t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ),
-                  )}
+                  {VALID_GUIDE_TOPICS.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
                 </select>
                 <input
                   type="text"

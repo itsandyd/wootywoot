@@ -3,7 +3,7 @@ export const PUBLISHED_PORTALS_GUIDE = {
   title: "Selling Portals in WoW Forever with Wooty Portals",
   game: "wow-forever",
   summary:
-    "How to set up Wooty Portals in WoW Forever — choosing Open shop vs. On call, tuning chat targeting, filling food and water orders, and tracking your tips.",
+    "Set up Wooty Portals in WoW Forever: use /wooty open for capital-city shops or On call for Liminal Passage pickups, hold ambiguous buyers with /who, fill food/water orders, and track tips with /wooty stats.",
   topic: "Add-ons",
   draft: false,
   updatedAt: "2026-12-13",
@@ -12,6 +12,7 @@ export const PUBLISHED_PORTALS_GUIDE = {
   videoId: undefined as string | undefined,
   relatedAddonSlugs: ["wooty-portals"],
   todos: [] as string[],
+  ogChips: ["Open Shop vs On Call", "Chat /who Targeting", "Tips & /wooty stats"],
   bodyMarkdown: `**Wooty Portals** watches Trade, General, LFG, whispers, Battle.net whispers, and the \`WootyPortals\` channel for buyers looking for a mage portal, invites matching local players for you, and handles announcements, waiting lists, food and water orders, and tip tracking.
 
 ## Quick start

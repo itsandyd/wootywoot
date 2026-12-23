@@ -10,16 +10,28 @@ import {
   User,
 } from "lucide-react";
 import { siteConfig } from "@/site.config";
-import { getAddonDataBySlug, getGuideDataBySlug, getSiteData } from "@/lib/data";
+import { extractGuideSections } from "@/lib/content";
+import {
+  getAddonDataBySlug,
+  getGuideDataBySlug,
+  getSiteData,
+  getVideoNotesData,
+} from "@/lib/data";
 import { getGameName } from "@/lib/games";
 import { getGuideDownloadPack } from "@/lib/guide-downloads";
-import { buildGuideMetadata } from "@/lib/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildGuideMetadata,
+  serializeJsonLd,
+} from "@/lib/metadata";
+import { getVideoBySlug } from "@/lib/youtube";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
-import { LiteYouTubeEmbed } from "@/components/LiteYouTubeEmbed";
+import { GuideQuickSummary } from "@/components/GuideQuickSummary";
 import { MdxContent } from "@/components/MdxContent";
+import { VideoPlayerWithChapters } from "@/components/VideoPlayerWithChapters";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -54,13 +66,33 @@ export default async function GuideDetailPage({
 
   const { frontmatter: fm, content } = guide;
   const downloadPack = getGuideDownloadPack(fm.slug);
-  const relatedAddons = (
-    await Promise.all(
-      fm.relatedAddonSlugs.map((addonSlug) => getAddonDataBySlug(addonSlug)),
-    )
-  ).filter((a): a is NonNullable<typeof a> => a !== null);
+  const sections = extractGuideSections(content);
 
-  const jsonLd = {
+  const [relatedAddons, pairedVideoResult] = await Promise.all([
+    Promise.all(
+      fm.relatedAddonSlugs.map((addonSlug) => getAddonDataBySlug(addonSlug)),
+    ).then((items) =>
+      items.filter((a): a is NonNullable<typeof a> => a !== null),
+    ),
+    fm.videoId
+      ? getVideoNotesData()
+          .then((videoNotes) =>
+            getVideoBySlug(fm.videoId!, {
+              currentGame: siteData.currentGame,
+              videoNotes,
+            }),
+          )
+          .catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  const pairedVideo = pairedVideoResult?.video ?? null;
+  const videoChapters =
+    fm.videoChapters && fm.videoChapters.length > 0
+      ? fm.videoChapters
+      : (pairedVideo?.chapters ?? []);
+
+  const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: fm.title,
@@ -76,12 +108,24 @@ export default async function GuideDetailPage({
     },
   };
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Guides", path: "/guides" },
+    { name: fm.title, path: `/guides/${fm.slug}` },
+  ]);
+
   return (
-    <article className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+    <article className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(articleJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
         }}
       />
 
@@ -114,7 +158,7 @@ export default async function GuideDetailPage({
         <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">
           {fm.title}
         </h1>
-        <p className="text-base text-muted">{fm.summary}</p>
+        <p className="max-w-3xl text-base text-muted">{fm.summary}</p>
 
         <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5">
@@ -130,18 +174,23 @@ export default async function GuideDetailPage({
       </header>
 
       {fm.videoId && (
-        <section className="space-y-2">
-          <LiteYouTubeEmbed videoId={fm.videoId} title={fm.title} />
-          <p className="text-right text-xs text-muted">
-            <Link
-              href={`/videos/${fm.videoId}`}
-              className="font-semibold text-purple hover:underline"
-            >
-              Open full video page with chapters →
-            </Link>
-          </p>
-        </section>
+        <VideoPlayerWithChapters
+          videoId={fm.videoId}
+          title={fm.title}
+          thumbnailUrl={pairedVideo?.thumbnailUrl}
+          chapters={videoChapters}
+          sections={sections}
+          layout="sidebar"
+          videoPageHref={pairedVideo ? `/videos/${fm.videoId}` : undefined}
+          youtubeUrl={`https://www.youtube.com/watch?v=${fm.videoId}`}
+        />
       )}
+
+      <GuideQuickSummary
+        tldr={fm.tldr}
+        callouts={fm.callouts}
+        inGameCallout={fm.inGameCallout}
+      />
 
       {downloadPack && (
         <section

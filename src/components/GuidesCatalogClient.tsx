@@ -4,16 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Play } from "lucide-react";
 import type { GameConfig } from "@/site.config";
-import type { GuideFrontmatter, GuideTopic } from "@/lib/content";
+import type { GuideFrontmatter } from "@/lib/content";
+import { VALID_GUIDE_TOPICS, type GuideTopic } from "@/lib/guide-topics";
 import { GameFilterBar } from "@/components/GameFilterBar";
 
-const TOPIC_ORDER: GuideTopic[] = [
-  "Add-ons",
-  "Dungeons",
-  "Classes",
-  "Leveling",
-  "PvP",
-];
+export const GUIDE_TOPIC_ORDER: readonly GuideTopic[] = VALID_GUIDE_TOPICS;
 
 interface GuidesCatalogClientProps {
   guides: GuideFrontmatter[];
@@ -27,20 +22,37 @@ export function GuidesCatalogClient({
   showGameFilter,
 }: GuidesCatalogClientProps) {
   const [selectedGame, setSelectedGame] = useState<string>("all");
+  const [selectedTopic, setSelectedTopic] = useState<GuideTopic | "All">("All");
 
   const gameNameMap = useMemo(
     () => new Map(games.map((g) => [g.id, g.name])),
     [games],
   );
 
-  const visibleGuides = useMemo(() => {
+  const guidesForGame = useMemo(() => {
     if (!showGameFilter || selectedGame === "all") return guides;
     return guides.filter((g) => g.game === selectedGame);
   }, [guides, showGameFilter, selectedGame]);
 
+  const topicCounts = useMemo(() => {
+    const counts = new Map<GuideTopic, number>();
+    for (const topic of GUIDE_TOPIC_ORDER) {
+      counts.set(topic, 0);
+    }
+    for (const guide of guidesForGame) {
+      counts.set(guide.topic, (counts.get(guide.topic) ?? 0) + 1);
+    }
+    return counts;
+  }, [guidesForGame]);
+
+  const visibleGuides = useMemo(() => {
+    if (selectedTopic === "All") return guidesForGame;
+    return guidesForGame.filter((g) => g.topic === selectedTopic);
+  }, [guidesForGame, selectedTopic]);
+
   const grouped = useMemo(
     () =>
-      TOPIC_ORDER.map((topic) => ({
+      GUIDE_TOPIC_ORDER.map((topic) => ({
         topic,
         items: visibleGuides.filter((g) => g.topic === topic),
       })).filter((group) => group.items.length > 0),
@@ -77,28 +89,90 @@ export function GuidesCatalogClient({
   }
 
   return (
-    <div className="space-y-10">
-      {showGameFilter && (
-        <div className="wooty-card p-4">
+    <div className="space-y-8">
+      <div className="wooty-card space-y-4 p-4 sm:p-5">
+        {showGameFilter && (
           <GameFilterBar
             games={games}
             selectedGame={selectedGame}
-            onSelect={setSelectedGame}
+            onSelect={(gameId) => {
+              setSelectedGame(gameId);
+              setSelectedTopic("All");
+            }}
           />
+        )}
+
+        <div
+          role="group"
+          aria-label="Filter guides by topic"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <button
+            type="button"
+            onClick={() => setSelectedTopic("All")}
+            aria-pressed={selectedTopic === "All"}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              selectedTopic === "All"
+                ? "border-2 border-outline bg-gold text-[#1c1338]"
+                : "border border-line bg-surface-2 text-muted hover:border-purple hover:text-ink"
+            }`}
+          >
+            All topics ({guidesForGame.length})
+          </button>
+          {GUIDE_TOPIC_ORDER.map((topic) => {
+            const count = topicCounts.get(topic) ?? 0;
+            const active = selectedTopic === topic;
+            return (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => setSelectedTopic(topic)}
+                aria-pressed={active}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? "border-2 border-outline bg-gold text-[#1c1338]"
+                    : "border border-line bg-surface-2 text-muted hover:border-purple hover:text-ink"
+                }`}
+              >
+                <span>{topic}</span>
+                {count > 0 && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.2 text-[11px] font-bold ${
+                      active
+                        ? "bg-[#1c1338]/15 text-[#1c1338]"
+                        : "bg-surface text-muted"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
 
       {grouped.length === 0 ? (
         <div className="wooty-card p-8 text-center">
           <p className="font-display text-lg font-bold text-ink">
-            No guides for this game yet
+            {selectedTopic !== "All"
+              ? `No ${selectedTopic} guides published yet`
+              : "No guides for this game yet"}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            {selectedTopic !== "All"
+              ? "Check back as new breakdowns land, or browse all published guides below."
+              : "Try switching back to all games."}
           </p>
           <button
             type="button"
-            onClick={() => setSelectedGame("all")}
+            onClick={() => {
+              setSelectedGame("all");
+              setSelectedTopic("All");
+            }}
             className="wooty-btn-surface mt-4 px-4 py-2 text-sm"
           >
-            Show all games
+            Show all guides
           </button>
         </div>
       ) : (
@@ -123,6 +197,9 @@ export function GuidesCatalogClient({
                             {gameNameMap.get(fm.game) ?? fm.game}
                           </span>
                         )}
+                        <span className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-semibold text-muted">
+                          {fm.topic}
+                        </span>
                         {fm.videoId && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-semibold text-blue">
                             <Play

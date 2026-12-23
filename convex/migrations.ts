@@ -388,3 +388,61 @@ export const batch6UpdateBuildAddonsGuideRealPack = internalMutation({
     };
   },
 });
+
+/**
+ * Batch 7 migration (Phase 1): upgrades existing published guides in Convex
+ * with tactical Discord OG `summary` copy, `ogChips`, and optional scannable
+ * guide fields (`tldr`, `callouts`, `inGameCallout`) so Convex prod stays in
+ * sync with MDX after deploy approval.
+ *
+ * Idempotent and non-destructive:
+ * - Patches ONLY existing guide rows (inserts if missing) for the 6 published guides.
+ * - Zero `ctx.db.delete(...)` calls.
+ * - Zero user record changes.
+ *
+ * Run against dev:  bunx convex run migrations:batch7Phase1ScannableGuides
+ * Run against prod: bunx convex run --prod migrations:batch7Phase1ScannableGuides
+ */
+export const batch7Phase1ScannableGuides = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const allGuides = [
+      PUBLISHED_PORTALS_GUIDE,
+      ...PUBLISHED_VIDEO_GUIDES_BATCH_1,
+      PUBLISHED_BUILD_ADDONS_GUIDE,
+    ];
+
+    const results: Array<{ slug: string; action: "patched" | "inserted" }> = [];
+
+    for (const guide of allGuides) {
+      const existing = await ctx.db
+        .query("guides")
+        .withIndex("by_slug", (q) => q.eq("slug", guide.slug))
+        .unique();
+
+      const scannablePatch = {
+        summary: guide.summary,
+        ...("ogChips" in guide && guide.ogChips
+          ? { ogChips: guide.ogChips }
+          : {}),
+        ...("tldr" in guide && guide.tldr ? { tldr: guide.tldr } : {}),
+        ...("callouts" in guide && guide.callouts
+          ? { callouts: guide.callouts }
+          : {}),
+        ...("inGameCallout" in guide && guide.inGameCallout
+          ? { inGameCallout: guide.inGameCallout }
+          : {}),
+      };
+
+      if (existing) {
+        await ctx.db.patch(existing._id, scannablePatch);
+        results.push({ slug: guide.slug, action: "patched" });
+      } else {
+        await ctx.db.insert("guides", guide);
+        results.push({ slug: guide.slug, action: "inserted" });
+      }
+    }
+
+    return { guides: results };
+  },
+});

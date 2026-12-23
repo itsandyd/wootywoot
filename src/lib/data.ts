@@ -9,9 +9,10 @@ import {
   getAllVideoNotes as getLocalVideoNotes,
   getGuideBySlug as getLocalGuideBySlug,
   getVideoNoteById as getLocalVideoNoteById,
+  normalizeGuideTopic,
+  VALID_GUIDE_TOPICS,
   type AddonDoc,
   type GuideDoc,
-  type GuideTopic,
   type VideoNoteDoc,
 } from "@/lib/content";
 import type {
@@ -174,19 +175,7 @@ function mapConvexAddon(
   };
 }
 
-const VALID_GUIDE_TOPICS: readonly GuideTopic[] = [
-  "Add-ons",
-  "Dungeons",
-  "Classes",
-  "Leveling",
-  "PvP",
-];
-
-function normalizeGuideTopic(topic: string): GuideTopic {
-  return VALID_GUIDE_TOPICS.includes(topic as GuideTopic)
-    ? (topic as GuideTopic)
-    : "Add-ons";
-}
+export { VALID_GUIDE_TOPICS, normalizeGuideTopic };
 
 function mapConvexGuide(
   doc: NonNullable<
@@ -207,6 +196,17 @@ function mapConvexGuide(
       videoId: doc.videoId ?? null,
       relatedAddonSlugs: doc.relatedAddonSlugs,
       todos: [],
+      ...(doc.tldr && doc.tldr.length > 0 ? { tldr: doc.tldr } : {}),
+      ...(doc.callouts && doc.callouts.length > 0
+        ? { callouts: doc.callouts }
+        : {}),
+      ...(doc.inGameCallout ? { inGameCallout: doc.inGameCallout } : {}),
+      ...(doc.ogChips && doc.ogChips.length > 0
+        ? { ogChips: doc.ogChips }
+        : {}),
+      ...(doc.videoChapters && doc.videoChapters.length > 0
+        ? { videoChapters: doc.videoChapters }
+        : {}),
     },
     content: doc.bodyMarkdown,
   };

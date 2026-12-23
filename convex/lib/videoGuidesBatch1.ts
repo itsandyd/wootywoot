@@ -1,9 +1,26 @@
+export interface PublishedGuideCalloutGroup {
+  label: string;
+  items: string[];
+}
+
+export interface PublishedGuideInGameCallout {
+  label?: string;
+  text: string;
+}
+
 export interface PublishedVideoGuideSeed {
   slug: string;
   title: string;
   game: string;
   summary: string;
-  topic: "Add-ons" | "Dungeons" | "Classes" | "Leveling" | "PvP";
+  topic:
+    | "Add-ons"
+    | "Dungeons"
+    | "Raids"
+    | "Patches"
+    | "Classes"
+    | "Leveling"
+    | "PvP";
   draft: false;
   updatedAt: string;
   author: string;
@@ -12,6 +29,10 @@ export interface PublishedVideoGuideSeed {
   relatedAddonSlugs: string[];
   todos: string[];
   bodyMarkdown: string;
+  tldr?: string[];
+  callouts?: PublishedGuideCalloutGroup[];
+  inGameCallout?: PublishedGuideInGameCallout;
+  ogChips?: string[];
 }
 
 export interface PublishedVideoNoteSeed {
@@ -31,7 +52,7 @@ export const PUBLISHED_VIDEO_GUIDES_BATCH_1: readonly PublishedVideoGuideSeed[] 
       title: "Every New WoW Forever Dungeon Side by Side",
       game: "wow-forever",
       summary:
-        "All nine new five-player WoW Forever dungeons from level 13 to 60 in one second-monitor reference: entrances, bosses, recorded drops, full five-piece sets, and Blizzard hotfixes.",
+        "All 9 new WoW Forever dungeons (levels 13–60) side by side: entrances, Dalaran Sewer Key attunement, all 4 five-piece sets (Lordaeron, Dalaran, Krol'dok, Alcaz), recorded drops, and dungeon-wide hotfixes.",
       topic: "Dungeons",
       draft: false,
       updatedAt: "2026-12-13",
@@ -40,6 +61,7 @@ export const PUBLISHED_VIDEO_GUIDES_BATCH_1: readonly PublishedVideoGuideSeed[] 
       videoId: "ibn3bfULyn4",
       relatedAddonSlugs: [],
       todos: [],
+      ogChips: ["9 New Dungeons (13–60)", "4 Five-Piece Sets", "Hotfix History"],
       bodyMarkdown: `WoW Forever adds **nine new five-player dungeons** spanning levels **13 through 60**. Below is the full side-by-side reference in level order (not ranked): where each entrance sits, every boss, notable player-recorded drops, all four full five-piece dungeon sets, and Blizzard's dungeon hotfixes since launch.
 
 > **Loot note:** Drop lists reflect items players have seen drop so far across item databases, with no invented drop rates. Quest rewards can still change — always check the in-game tooltip before you roll.
@@ -155,7 +177,7 @@ Four of the nine dungeons drop a five-piece armor set — two pieces from named 
       title: "Complete Hunter Guide for WoW Forever (After the Dec 4 Nerf)",
       game: "wow-forever",
       summary:
-        "Everything live for WoW Forever Hunters after Blizzard's December 4 nerf: baseline changes from Classic, all three talent trees, pets, aspects, traps, leveling, stats, rotation, and common mistakes.",
+        "Post-Dec 4 Hunter cheat sheet for WoW Forever: live nerf numbers (Trueshot & Mark 90 AP, Lone Wolf +15%, Volley 30s CD), baseline Aimed Shot at 20, shared cooldowns, all 3 specs, pet tuning, and rotation.",
       topic: "Classes",
       draft: false,
       updatedAt: "2026-12-13",
@@ -164,6 +186,11 @@ Four of the nine dungeons drop a five-piece armor set — two pieces from named 
       videoId: "okiF5Nk2yKA",
       relatedAddonSlugs: [],
       todos: [],
+      ogChips: [
+        "Post-Dec 4 Numbers",
+        "All 3 Talent Trees",
+        "Shared CDs & Rotation",
+      ],
       bodyMarkdown: `Blizzard cut damage across all three Hunter specs in the **December 4 hotfix**. This second-monitor guide lays out the baseline changes from Classic, the live post-nerf numbers, each talent tree, pets, aspects and traps, leveling, stat priorities, a simple rotation, and the five mistakes that cost Hunters the most damage.
 
 ## Dec 4 nerf: live numbers at a glance
@@ -282,7 +309,7 @@ Full level-60 testing is still ongoing, so treat this as the general order rathe
       title: "Blackmaw Hold Dungeon Guide (Levels 55–60)",
       game: "wow-forever",
       summary:
-        "Complete second-monitor walkthrough for Blackmaw Hold in Azshara: entrance coordinates, quests and Timbermaw rep, clear route, all seven boss mechanics, recorded drops, and the Dec 4 Bloodmane hotfix.",
+        "Levels 55–60 Azshara dungeon (~38.7, 33.4): kill all 4 Legashi Ritualists before Bonesnout, burn Clawbert before Behemoth, run out on Varrox's Crimson Wrest, bring fear counters, and skip rebuffing on Bloodmane's Purge (Dec 4 hotfix).",
       topic: "Dungeons",
       draft: false,
       updatedAt: "2026-12-13",
@@ -291,6 +318,44 @@ Full level-60 testing is still ongoing, so treat this as the general order rathe
       videoId: "jFmMSxIntDc",
       relatedAddonSlugs: [],
       todos: [],
+      ogChips: ["Levels 55–60", "7 Bosses · Azshara", "Dec 4 Hotfix"],
+      tldr: [
+        "**Entrance:** Furbolg tunnel in Azshara north of Ruins of Eldarath (**~38.7, 33.4**) — grab Ekkal & Ogtinc quests before zoning in.",
+        "**Bonesnout:** Kill all **4 Legashi Ritualists** first (each alive cuts his damage taken by 25%, making him immune with all 4 up).",
+        "**Behemoth & Clawbert:** Kill **Clawbert first** so he stops healing the Behemoth, then interrupt **Thunder Roar**.",
+        "**Varrox Bleakhoof:** Jump down the pit behind Behemoth; run away from your group if **Crimson Wrest** hits you and stay out of ground pools.",
+        "**Dec 4 & Dec 1 hotfixes:** Bloodmane's **Purge no longer strips player buffs**; level 50+ dungeon enemies deal **+10% damage**.",
+      ],
+      callouts: [
+        {
+          label: "Tank",
+          items: [
+            "Leave pull room around **Blackmaw Champions** (Terrifying Roar area fear) and clear around **Withermaw** before pulling.",
+            "Pick up **maggot adds** (Withermaw), **ethereal beasts** rushing Elder Bramblesnap (Unbound Spirit), and **two Feral Spirits** (Bloodmane).",
+            "Save a defensive cooldown when **Behemoth** eats Clawbert, and drag **Varrox** away from old ground pools.",
+          ],
+        },
+        {
+          label: "Healer",
+          items: [
+            "Bring fear answers (**Fear Ward** / **Tremor Totem**) for Withermaw, Varrox, and Blackmaw Champions, plus disease dispels for Withermaw.",
+            "Stay out of melee range on **Bonesnout** to avoid **Stomp**, and spread out on **Bloodmane** if Chain Lightning gets through.",
+            "**Dec 4 hotfix:** Do not waste mana rebuffing after Bloodmane's Purge — it no longer removes player buffs.",
+          ],
+        },
+        {
+          label: "DPS",
+          items: [
+            "Swap and AoE **Impaan's imps** immediately and interrupt **Shadow Bolts**.",
+            "Kill all **4 Legashi Ritualists** before Bonesnout, follow Bramblesnap's beam to kill **3 Profane Totems**, and burn **Clawbert** before Behemoth.",
+            "Interrupt **Chain Lightning**, **Thunder Roar**, and **Shadow Bolt Volley** — and run out from the party if **Crimson Wrest** drags you.",
+          ],
+        },
+      ],
+      inGameCallout: {
+        label: "Party Chat Quick Briefing (/p)",
+        text: "/p Blackmaw Hold quick notes: Kill all 4 Legashi Ritualists before Bonesnout | Follow Bramblesnap's beam for 3 totems | Interrupt Bloodmane Chain Lightning (Purge no longer strips buffs) | Kill Clawbert before Behemoth & kick Thunder Roar | Varrox: run out with Crimson Wrest & stay out of pools.",
+      },
       bodyMarkdown: `**Blackmaw Hold** is a five-player WoW Forever dungeon for **levels 55–60**, set inside a corrupted furbolg city beyond a long-sealed gate in **Azshara**. It is large, spans multiple wings and tunnel levels, and two guide makers put a full clear at **just under an hour** — so grab every quest before zoning in.
 
 > **Dec 4 hotfix callout:** Elder Shaman Bloodmane's **Purge can no longer remove player buffs**. Older guides that tell you to rebuff after his Purge are out of date. Also note the **Dec 1 hotfix**: enemies in level 50+ dungeons deal **+10% damage**, and creatures in the exterior part of the hold now leash at a reasonable distance.
@@ -402,7 +467,7 @@ WoW Forever does not have an interior dungeon map, so your group's boss order ca
       title: "Shaper's Terrace Prep & Crystals Guide",
       game: "wow-forever",
       summary:
-        "Second-monitor crystal checklist for The Shaper's Terrace in Un'Goro Crater: exact crystal colors and counts for all four Archival Panel summons, the one-carrier bag rule, entrance location, and boss tips.",
+        "Bring 60 Un'Goro Power Crystals (15 Blue, 15 Red, 15 Yellow, 15 Green) for all 4 Archival Panels — one player must hold all 15 of a color to click — then summon Nanaya. Entrance: north Un'Goro (~48.1, 6.1).",
       topic: "Dungeons",
       draft: false,
       updatedAt: "2026-12-13",
@@ -411,6 +476,41 @@ WoW Forever does not have an interior dungeon map, so your group's boss order ca
       videoId: "cAn7RA1ir1o",
       relatedAddonSlugs: [],
       todos: [],
+      ogChips: ["60 Power Crystals", "4 Panel Summons", "Un'Goro 48.1, 6.1"],
+      tldr: [
+        "**Crystal totals:** Gather **15 Blue, 15 Red, 15 Yellow, and 15 Green Power Crystals** around Un'Goro Crater (**60 total for the group**, not 60 per player).",
+        "**One-carrier rule:** Whoever clicks an Archival Panel must hold **all 15 crystals of that color** in their own bags, or no clickable option appears.",
+        "**Four panel summons:** Blue → **Snowtalon**, Red → **Cinder**, Yellow → **Bolt**, Green → **Vitrix**.",
+        "**Final boss unlock:** Filling all **4 Archival Panels** lets your group summon **Nanaya** (11 total bosses in the dungeon).",
+        "**Entrance:** Hill in northern Un'Goro Crater overlooking **Marshal's Refuge** (**~48.1, 6.1**); listed range **58–60**.",
+      ],
+      callouts: [
+        {
+          label: "Before You Go",
+          items: [
+            "Collect Power Crystals around **Un'Goro Crater** on the way up to avoid fighting extra trash inside.",
+            "Assign **one designated carrier per color** and trade all **15 matching crystals** into their bags before clicking each Archival Panel.",
+          ],
+        },
+        {
+          label: "Tank & Pulls",
+          items: [
+            "**Snowtalon (15 Blue):** Casts **Frost Nova** — tank him away from the rest of the group.",
+            "**Cinder (15 Red):** Clear the surrounding **fire elementals** before activating the panel and pulling.",
+          ],
+        },
+        {
+          label: "Ranged & Healer",
+          items: [
+            "**Bolt (15 Yellow):** Casts **Chain Lightning** — ranged DPS and healers spread out.",
+            "**Vitrix (15 Green):** Watch for **Poison Shock** (damage lowered in the Nov 19 hotfix; level 50+ dungeon mobs deal **+10% damage** since Dec 1).",
+          ],
+        },
+      ],
+      inGameCallout: {
+        label: "Party Crystal & Summon Callout (/p)",
+        text: "/p Shaper's Terrace crystals (60 group total): 15 Blue=Snowtalon (tank away, Frost Nova) | 15 Red=Cinder (clear fire eles first) | 15 Yellow=Bolt (spread for Chain Lightning) | 15 Green=Vitrix (Poison Shock). Trade all 15 of a color to ONE player before clicking each Archival Panel -> all 4 unlock Nanaya!",
+      },
       bodyMarkdown: `**The Shaper's Terrace** is a five-player titan dungeon in northern **Un'Goro Crater** (Blizzard's listed level range: **58–60**). Four of its bosses are summoned by loading Un'Goro **Power Crystals** into **Archival Panels** inside — and filling all four panels lets your group summon the final boss, **Nanaya**.
 
 ## Power Crystal checklist (60 total for the group)

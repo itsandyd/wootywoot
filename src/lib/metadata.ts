@@ -120,12 +120,56 @@ export const siteMetadata: Metadata = {
   },
 };
 
+export interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
+export function buildBreadcrumbJsonLd(items: readonly BreadcrumbItem[]) {
+  const baseUrl = siteConfig.brand.url;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => {
+      const resolved = new URL(item.path, baseUrl).toString();
+      const url = item.path === "/" ? resolved : resolved.replace(/\/$/, "");
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        item: url,
+      };
+    }),
+  };
+}
+
+export function buildGuideOgImage(slug: string, title: string) {
+  return {
+    url: `/guides/${slug}/opengraph-image`,
+    width: OG_IMAGE_SIZE.width,
+    height: OG_IMAGE_SIZE.height,
+    alt: `${title} — ${siteConfig.brand.displayName}`,
+    type: OG_IMAGE_CONTENT_TYPE,
+  };
+}
+
+export function buildAddonOgImage(slug: string, title: string) {
+  return {
+    url: `/addons/${slug}/opengraph-image`,
+    width: OG_IMAGE_SIZE.width,
+    height: OG_IMAGE_SIZE.height,
+    alt: `${title} — ${siteConfig.brand.displayName}`,
+    type: OG_IMAGE_CONTENT_TYPE,
+  };
+}
+
 export function buildAddonMetadata(params: {
   slug: string;
   title: string;
   description: string;
 }): Metadata {
   const path = `/addons/${params.slug}`;
+  const ogImage = buildAddonOgImage(params.slug, params.title);
   return {
     title: params.title,
     description: params.description,
@@ -136,13 +180,13 @@ export function buildAddonMetadata(params: {
       title: params.title,
       description: params.description,
       url: path,
-      images: [DEFAULT_OG_IMAGE],
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: params.title,
       description: params.description,
-      images: [DEFAULT_TWITTER_IMAGE],
+      images: [ogImage],
     },
   };
 }
@@ -154,6 +198,7 @@ export function buildGuideMetadata(params: {
   updatedAt?: string;
 }): Metadata {
   const path = `/guides/${params.slug}`;
+  const ogImage = buildGuideOgImage(params.slug, params.title);
   return {
     title: params.title,
     description: params.description,
@@ -164,14 +209,14 @@ export function buildGuideMetadata(params: {
       title: params.title,
       description: params.description,
       url: path,
-      images: [DEFAULT_OG_IMAGE],
+      images: [ogImage],
       ...(params.updatedAt ? { modifiedTime: params.updatedAt } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: params.title,
       description: params.description,
-      images: [DEFAULT_TWITTER_IMAGE],
+      images: [ogImage],
     },
   };
 }

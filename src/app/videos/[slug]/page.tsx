@@ -20,14 +20,18 @@ import {
 } from "@/lib/data";
 import { getVideoBySlug } from "@/lib/youtube";
 import { formatVideoSeoTitle, getGameName } from "@/lib/games";
-import { buildVideoMetadata } from "@/lib/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildVideoMetadata,
+  serializeJsonLd,
+} from "@/lib/metadata";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
 import { VideoPlayerWithChapters } from "@/components/VideoPlayerWithChapters";
 import { VideoCard } from "@/components/VideoCard";
 import { MdxContent } from "@/components/MdxContent";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -115,12 +119,24 @@ export default async function VideoDetailPage({
     },
   };
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Videos", path: "/videos" },
+    { name: video.cleanTitle, path: `/videos/${video.slug}` },
+  ]);
+
   return (
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
         }}
       />
 

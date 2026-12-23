@@ -24,14 +24,18 @@ import {
 } from "@/lib/data";
 import { formatAddonSeoTitle, getGameName } from "@/lib/games";
 import { fetchGitHubReleases } from "@/lib/github";
-import { buildAddonMetadata } from "@/lib/metadata";
+import {
+  buildAddonMetadata,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/metadata";
 import { AddonLogo } from "@/components/BrandMarks";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
 import { CurseForgeButton } from "@/components/CurseForgeButton";
 import { MdxContent } from "@/components/MdxContent";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const THEME_GRADIENTS = {
   portals: "wooty-grad-portals",
@@ -108,12 +112,24 @@ export default async function AddonDetailPage({
     },
   };
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Add-ons", path: "/addons" },
+    { name: addon.name, path: `/addons/${addon.slug}` },
+  ]);
+
   return (
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
         }}
       />
 

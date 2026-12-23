@@ -194,6 +194,16 @@ export const getGuideBySlugAdmin = query({
   },
 });
 
+const VALID_GUIDE_TOPICS = new Set([
+  "Add-ons",
+  "Dungeons",
+  "Raids",
+  "Patches",
+  "Classes",
+  "Leveling",
+  "PvP",
+]);
+
 export const upsertGuide = mutation({
   args: {
     slug: v.string(),
@@ -206,6 +216,31 @@ export const upsertGuide = mutation({
     readingTime: v.string(),
     videoId: v.optional(v.string()),
     bodyMarkdown: v.string(),
+    tldr: v.optional(v.array(v.string())),
+    callouts: v.optional(
+      v.array(
+        v.object({
+          label: v.string(),
+          items: v.array(v.string()),
+        }),
+      ),
+    ),
+    inGameCallout: v.optional(
+      v.object({
+        label: v.optional(v.string()),
+        text: v.string(),
+      }),
+    ),
+    ogChips: v.optional(v.array(v.string())),
+    videoChapters: v.optional(
+      v.array(
+        v.object({
+          timestamp: v.string(),
+          seconds: v.number(),
+          label: v.string(),
+        }),
+      ),
+    ),
   },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
@@ -216,6 +251,9 @@ export const upsertGuide = mutation({
       .replace(/[^a-z0-9-]+/g, "-")
       .replace(/^-+|-+$/g, "");
     if (!slug) throw new Error("Guide slug is required.");
+
+    const rawTopic = args.topic.trim();
+    const topic = VALID_GUIDE_TOPICS.has(rawTopic) ? rawTopic : "Add-ons";
 
     const updatedAt = new Date().toISOString().slice(0, 10);
     const existing = await ctx.db
@@ -228,13 +266,22 @@ export const upsertGuide = mutation({
         title: args.title.trim(),
         game: args.game.trim(),
         summary: args.summary.trim(),
-        topic: args.topic.trim(),
+        topic,
         draft: args.draft,
         updatedAt,
         author: args.author.trim(),
         readingTime: args.readingTime.trim(),
         videoId: args.videoId?.trim() || undefined,
         bodyMarkdown: args.bodyMarkdown,
+        ...(args.tldr !== undefined ? { tldr: args.tldr } : {}),
+        ...(args.callouts !== undefined ? { callouts: args.callouts } : {}),
+        ...(args.inGameCallout !== undefined
+          ? { inGameCallout: args.inGameCallout }
+          : {}),
+        ...(args.ogChips !== undefined ? { ogChips: args.ogChips } : {}),
+        ...(args.videoChapters !== undefined
+          ? { videoChapters: args.videoChapters }
+          : {}),
       });
       return existing._id;
     }
@@ -244,7 +291,7 @@ export const upsertGuide = mutation({
       title: args.title.trim(),
       game: args.game.trim(),
       summary: args.summary.trim(),
-      topic: args.topic.trim(),
+      topic,
       draft: args.draft,
       updatedAt,
       author: args.author.trim(),
@@ -253,6 +300,15 @@ export const upsertGuide = mutation({
       relatedAddonSlugs: [],
       todos: [],
       bodyMarkdown: args.bodyMarkdown,
+      ...(args.tldr !== undefined ? { tldr: args.tldr } : {}),
+      ...(args.callouts !== undefined ? { callouts: args.callouts } : {}),
+      ...(args.inGameCallout !== undefined
+        ? { inGameCallout: args.inGameCallout }
+        : {}),
+      ...(args.ogChips !== undefined ? { ogChips: args.ogChips } : {}),
+      ...(args.videoChapters !== undefined
+        ? { videoChapters: args.videoChapters }
+        : {}),
     });
   },
 });
