@@ -55,7 +55,7 @@ Audited on branch `spec/tip-jar`:
    - Completely game-neutral (works whether Wooty is playing WoW Forever or the next game).
    - Configured via `site.config.ts` (`support.tipUrl` / `getTipJarUrl()` / `hasTipJar()`), reading `NEXT_PUBLIC_TIP_JAR_URL` (must start with `https://`; empty/`null` by default).
    - **When empty/`null` (default):** sets `robots: { index: false, follow: false, nocache: true }`, omits `/tip` from `sitemap.ts`, hides all `Tip Jar` / `Support Wooty` links site-wide, and renders an honest unconfigured state with zero external tip button and free ways to help (YouTube, GitHub, Discord).
-   - **When populated with a valid `https://` URL:** emits canonical `/tip`, registers `/tip` in `sitemap.ts`, renders the gold Ko-fi CTA (`target="_blank" rel="noopener noreferrer"`) with clear voluntary/no-perks/non-tax-deductible disclosure, and enables the three subtle site links below.
+   - **When populated with a valid `https://` URL:** emits canonical `/tip`, registers `/tip` in `sitemap.ts`, renders the gold Ko-fi CTA (`target="_blank" rel="noopener noreferrer"`) with clear optional/no-perks/non-tax-deductible disclosure (`"Tips are optional and aren't tax-deductible."` — business income, not gifts), and enables the three subtle site links below.
 2. **Site footer (`src/components/SiteFooter.tsx`)**: subtle `Tip Jar` link between `About` and `Contribute` (only when configured).
 3. **Official add-on detail sidebar (`src/app/addons/[slug]/page.tsx` via `AddonSupportCard.tsx`)**: compact, low-key `"Support Wooty"` card in the right sidebar **only when `addon.official === true` AND tip jar is configured** (never on community-authored add-ons like Wooty Lockpicking, and never mixed into the CurseForge Download button).
 4. **About page (`src/app/about/page.tsx`)**: secondary `Tip Jar` button in the bottom `"Come say hi"` card (only when configured).
@@ -159,7 +159,7 @@ Checked against [CurseForge Moderation Policies](https://support.curseforge.com/
 - Typed `support` configuration block + `parseTipJarUrl`, `getTipJarUrl`, `hasTipJar` helpers in `site.config.ts` reading `NEXT_PUBLIC_TIP_JAR_URL` (empty/`null` by default; must start with `https://`).
 - New game-neutral `/tip` route (`src/app/tip/page.tsx`) with:
   - Default empty state (`robots: noindex, nofollow, nocache`, honest "Tip jar isn't live yet" message, zero external tip button, "Free ways to help" links).
-  - Configured preview/live state (canonical `/tip`, gold Ko-fi CTA with `target="_blank" rel="noopener noreferrer"`, voluntary/no-perks/non-tax-deductible disclosure, "Free ways to help" links).
+  - Configured preview/live state (canonical `/tip`, gold Ko-fi CTA with `target="_blank" rel="noopener noreferrer"`, optional/no-perks/non-tax-deductible disclosure reading `"Tips are optional and aren't tax-deductible."`, "Free ways to help" links).
 - Conditional registration of `/tip` in `src/app/sitemap.ts` (omitted when empty; included when configured).
 - Conditional subtle links (all hidden when `tipUrl` is empty/`null`):
   - `src/components/SiteFooter.tsx` (`Tip Jar` link next to `About` / `Contribute`)

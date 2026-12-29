@@ -114,7 +114,7 @@ export default function TipPage() {
                 aria-hidden="true"
               />
               <span>
-                Tips are voluntary gifts, not tax-deductible donations.
+                Tips are optional and aren&apos;t tax-deductible.
               </span>
             </li>
           </ul>

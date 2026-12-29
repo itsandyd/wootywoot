@@ -108,75 +108,77 @@ h4,
 }
 
 /* Tactile logo-outlined buttons */
-.wooty-btn-gold {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background-color: var(--gold);
-  color: #1c1338;
-  font-family: var(--font-fredoka), Fredoka, sans-serif;
-  font-weight: 600;
-  border: 2.5px solid var(--outline);
-  border-radius: 0.75rem;
-  box-shadow: 0 3px 0 var(--outline);
-  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
-}
+@layer components {
+  .wooty-btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--gold);
+    color: #1c1338;
+    font-family: var(--font-fredoka), Fredoka, sans-serif;
+    font-weight: 600;
+    border: 2.5px solid var(--outline);
+    border-radius: 0.75rem;
+    box-shadow: 0 3px 0 var(--outline);
+    transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
 
-.wooty-btn-gold:hover {
-  background-color: var(--gold-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--outline);
-}
+  .wooty-btn-gold:hover {
+    background-color: var(--gold-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--outline);
+  }
 
-.wooty-btn-gold:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--outline);
-}
+  .wooty-btn-gold:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--outline);
+  }
 
-.wooty-btn-cream {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background-color: var(--cream);
-  color: #1c1338;
-  font-family: var(--font-fredoka), Fredoka, sans-serif;
-  font-weight: 600;
-  border: 2.5px solid var(--outline);
-  border-radius: 0.75rem;
-  box-shadow: 0 3px 0 var(--outline);
-  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
-}
+  .wooty-btn-cream {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--cream);
+    color: #1c1338;
+    font-family: var(--font-fredoka), Fredoka, sans-serif;
+    font-weight: 600;
+    border: 2.5px solid var(--outline);
+    border-radius: 0.75rem;
+    box-shadow: 0 3px 0 var(--outline);
+    transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
 
-.wooty-btn-cream:hover {
-  background-color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--outline);
-}
+  .wooty-btn-cream:hover {
+    background-color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--outline);
+  }
 
-.wooty-btn-cream:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--outline);
-}
+  .wooty-btn-cream:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--outline);
+  }
 
-.wooty-btn-surface {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background-color: var(--surface-2);
-  color: var(--ink);
-  font-family: var(--font-fredoka), Fredoka, sans-serif;
-  font-weight: 600;
-  border: 1.5px solid var(--line);
-  border-radius: 0.75rem;
-  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
-}
+  .wooty-btn-surface {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-fredoka), Fredoka, sans-serif;
+    font-weight: 600;
+    border: 1.5px solid var(--line);
+    border-radius: 0.75rem;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  }
 
-.wooty-btn-surface:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
+  .wooty-btn-surface:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
 }
 
 .wooty-card {

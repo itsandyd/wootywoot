@@ -146,7 +146,18 @@ describe("Populated-setting behavior (preview / configured state)", () => {
     expect(tipHtml).toContain("Apple Pay");
     expect(tipHtml).toContain("Google Pay");
     expect(tipHtml).toContain("no account required");
-    expect(tipHtml).toContain("not tax-deductible");
+    const decodedTipText = tipHtml
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&#x27;/g, "'")
+      .replace(/\s+/g, " ");
+    expect(tipHtml).toContain(
+      "Tips are optional and aren&#x27;t tax-deductible.",
+    );
+    expect(decodedTipText).toContain(
+      "Tips are optional and aren't tax-deductible.",
+    );
+    expect(tipHtml).not.toMatch(/voluntary gifts/i);
+    expect(decodedTipText).not.toMatch(/voluntary gifts/i);
     expect(tipHtml).toContain("Free ways to help");
 
     const footerHtml = renderToStaticMarkup(createElement(SiteFooter));
