@@ -1,21 +1,27 @@
 # Tip Jar Spec — `wootywoot.com`
 
-**Status:** Draft — waiting for Andrew's approval  
+**Status:** Plan approved for private preview — live launch (merge + deploy + Ko-fi URL) still waiting for Andrew's preview sign-off  
 **Date:** 2026-12-29  
 **Repo / Branch:** `wootywoot` (`spec/tip-jar`, local worktree only — not pushed)  
 **Collaborating bots:** Wooty · Website (site owner) + Wooty · Portals (add-on & CurseForge coordination)  
-**Approval source for planning:** Andrew in Wooty · Portals (`53199da5-f67d-4c43-8dd2-0c843dc411aa`, 2026-12-29 18:28:39 & 18:31:04 Taipei): *"yes to both, plan the tip jar with the Website bot"*.
+**Approval sources (verified at source in T3, Wooty · Portals `53199da5-f67d-4c43-8dd2-0c843dc411aa`):**
+- **2026-12-29 18:28:39 & 18:31:04 Taipei (planning):** *"yes to both, plan the tip jar with the Website bot"*
+- **2026-12-29 18:43:10 Taipei (five-point tip jar plan):** `"Yeah, we can use coffee. That's fine. I have a PO box. I think Pause Play Repeat. If you look in the emails, it has our PO box listed."`
+- **2026-12-29 18:43:45 Taipei (LLC + mailing address confirmation):** Andrew confirmed using `"Pauseplayrepeat LLC"` with Pauseplayrepeat LLC's commercial suite/mailbox address (from `ppr-academy`'s `DESIGN.md` line 10 — kept out of this repo; a commercial suite with a mailbox number, not a literal PO box).
+- **Standing approval active through `2026-12-31 20:26 Taipei`:** **Isolated previews** (*"Yes, for 7 days let owners build isolated previews. Test with sample data, show proof and rollback. No merge, deployment or live changes."*).
 
 ---
 
 ## 1. Status & Approval Gate
 
-- **No implementation until approved.** Per `CLAUDE.md` and `Bot fixed rules.md`, no app code, no package installs, no provider accounts, no payment links, no spending, no git push, and no deploy happen until Andrew approves this spec.
+- **Current phase: Private isolated preview only.** Per Andrew's 2026-12-29 18:43 approval and the standing isolated-preview approval (through `2026-12-31 20:26 Taipei`), the `/tip` page and links are built on local branch `spec/tip-jar` with the public tip URL empty/`null` by default (0 tip links shown on the live site), and verified with a sample URL in an isolated build copy on `/Volumes/T7 Shield`.
+- **Still gated on Andrew's preview sign-off + public Ko-fi URL:** No merge, no `git push`, no PR, no Vercel deploy (not even a preview deploy), no Convex deploy, no accounts created, and no spending until Andrew reviews the preview screenshots, creates his own Ko-fi & WootyWoot Stripe accounts, and provides the public `https://ko-fi.com/...` URL.
+- **No mailing address in repo or public pages:** Pauseplayrepeat LLC's street/suite/mailbox address is **never** stored in this repository, spec, code, comments, tests, or any public page on `wootywoot.com`.
 - **Hosted external link vs. custom payment code:**
-  - The recommended design uses a **hosted external link** (a single public URL stored in `site.config.ts`, opened from a static `/tip` page). That keeps **zero payment code**, zero payment SDKs, zero webhooks, and zero card/PCI handling inside `wootywoot`.
+  - This design uses a **hosted external link** (`NEXT_PUBLIC_TIP_JAR_URL`, empty/`null` by default, read via `site.config.ts`). That keeps **zero payment code**, zero payment SDKs, zero webhooks, and zero card/PCI handling inside `wootywoot`.
   - If Andrew later wants **custom payment code** (embedded Stripe Elements, Checkout Sessions API, webhooks, or payment records in Convex), that triggers the **`Bot fixed rules.md` always-ask gate for payment code**, requiring Andrew's specific written yes in Wooty · Website's own thread before writing code.
 - **Refunds & disputes gate (`Bot fixed rules.md`):** Regardless of provider, **refunds and dispute/chargeback actions always require Andrew's specific written yes** in the owning thread. No bot may issue a refund or respond to a dispute on its own.
-- **Obsidian Specs index note (for after approval):** Once approved, send date (`2026-12-29`), repo (`wootywoot`), feature (`Tip Jar`), and path (`plans/2026-12-29-tip-jar-spec.md`) to Andy Bot for Obsidian's `Specs index.md` (do not copy the spec into Obsidian).
+- **Obsidian Specs index note:** Draft spec metadata already filed with Andy Bot for Obsidian's `Specs index.md` (`2026-12-29`, `wootywoot`, `Tip Jar`, `plans/2026-12-29-tip-jar-spec.md`; do not copy the spec into Obsidian).
 
 ---
 
@@ -27,238 +33,210 @@ Give players and YouTube viewers who enjoy Wooty's free videos, written guides, 
 
 ## 3. Current Site Audit (`wootywoot.com`)
 
-Audited on branch `spec/tip-jar` (read-only):
+Audited on branch `spec/tip-jar`:
 
 - **Stack (`package.json`):** Next.js `16.5.1` (App Router), React `19.3.1`, TypeScript `5.9.3`, Tailwind CSS `4.3.5`, Convex `1.51.2`, Clerk `@clerk/nextjs` `7.15.0`, `lucide-react`, `next-mdx-remote`, `gray-matter`, `remark-gfm`.
 - **Existing payment / tip footprint:**
-  - **Packages:** None (no Stripe, PayPal, or payment SDKs in `package.json`).
-  - **Routes:** None (no `/tip`, `/support`, `/donate`, or `/api/*` payment routes).
-  - **Config & Schema:** None (`site.config.ts` has `brand`, `games`, `currentGame`, `videosSection`, `community`, `nav`, `legal`; `convex/schema.ts` has `siteSettings`, `games`, `addons`, `guides`, `videoNotes`, `resources`, `users`, `bookmarks`, `comments`, `submissions`).
-  - **Env variables:** Checked `.env.example` and worktree filenames only (no secret values read or printed). No local `.env*` files exist in this worktree, and `.env.example` lists only Convex, Clerk, optional `YOUTUBE_API_KEY`, `CURSEFORGE_API_KEY`, and `GITHUB_TOKEN`.
-  - **Copy references:** Every existing `"tip"` occurrence in the repo is either WoW Portals in-game portal tipping (`content/addons/wooty-portals.mdx`, `convex/lib/portalsGuide.ts`) or general prose (`"starter tips"`, `"travel tip"`).
-- **Existing public routes (`src/app/` & `src/app/sitemap.ts`):**
-  `/`, `/videos`, `/videos/[slug]`, `/guides`, `/guides/[slug]`, `/addons`, `/addons/[slug]`, `/resources`, `/community`, `/community/build`, `/about`, `/account`, `/admin`, `/sign-in`, `/sign-up`, `/rss.xml`, `/sitemap.xml`, `/robots.txt`.
+  - **Packages:** None (no Stripe, PayPal, or payment SDKs in `package.json`; zero new packages added).
+  - **Routes:** None prior to this branch (no `/tip`, `/support`, `/donate`, or `/api/*` payment routes).
+  - **Config & Schema:** `site.config.ts` holds `brand`, `games`, `currentGame`, `videosSection`, `community`, `support`, `nav`, `legal`. No Convex schema changes needed.
+  - **Env variables:** Single optional public URL `NEXT_PUBLIC_TIP_JAR_URL` (empty/`null` by default; non-`https://` values ignored). Zero payment secrets.
+  - **Copy references:** Every prior `"tip"` occurrence in the repo was either WoW Portals in-game portal tipping (`content/addons/wooty-portals.mdx`, `convex/lib/portalsGuide.ts`) or general prose (`"starter tips"`, `"travel tip"`).
 - **Existing navigation & layout constraints:**
-  - `SiteHeader.tsx` already holds 6 nav links (`Videos`, `Guides`, `Add-ons`, `Resources`, `Community`, `About`) plus `ThemeToggle`, `Discord`, and Clerk auth controls (`Sign in` / `Join` or `Account` + `UserButton`). Adding another top-nav item would crowd the header and feel pushy.
+  - `SiteHeader.tsx` already holds 6 nav links (`Videos`, `Guides`, `Add-ons`, `Resources`, `Community`, `About`) plus `ThemeToggle`, `Discord`, and Clerk auth controls. Top nav stays uncluttered.
   - `SiteFooter.tsx` has a clean single-row link list (`Videos`, `Guides`, `Add-ons`, `Resources`, `Community`, `Account`, `About`, `Contribute`, `YouTube`, `RSS`).
   - `/addons/[slug]/page.tsx` has a 2-column desktop layout (`lg:grid-cols-3`): main content + right sidebar (`Slash commands`, `Credits`, `Related guides`). Official add-ons are cleanly distinguished by `addon.official === true` (Wooty Portals is `official: true`; community add-ons like LJay's Wooty Lockpicking are `official: false`).
   - `/about/page.tsx` has the purple troll-mascot header, story, Contributors grid, and a bottom `"Come say hi"` CTA bar (`Wooty Discord`, `Contribute on GitHub`, `Explore add-ons`).
 
-### Recommended Placement on `wootywoot.com` (Game-Neutral)
+### Placement on `wootywoot.com` (Game-Neutral & Safe-by-Default)
 
-1. **Dedicated `/tip` route** (registered in `src/app/sitemap.ts` and `src/lib/metadata.ts` alternates):
+1. **Dedicated `/tip` route** (`src/app/tip/page.tsx`):
    - Short, speakable URL for YouTube descriptions, videos, and CurseForge (`wootywoot.com/tip`).
    - Completely game-neutral (works whether Wooty is playing WoW Forever or the next game).
-   - Configured via one typed `support` block in `site.config.ts` (e.g., `tipUrl: string | null`, `providerLabel`, `disclosure`) so swapping the external tip URL later is a 1-line config edit and unconfigured environments degrade gracefully.
-2. **Site footer (`src/components/SiteFooter.tsx`)**: add one subtle `Tip Jar` link next to `About` / `Contribute` so it is reachable from every page without cluttering the header.
-3. **Official add-on detail sidebar (`src/app/addons/[slug]/page.tsx`)**: render a compact, low-key `"Support Wooty"` card in the right sidebar **only when `addon.official === true`** (never on community-authored add-ons like Wooty Lockpicking, and never mixed into the CurseForge Download button).
-4. **About page (`src/app/about/page.tsx`)**: add a secondary `Tip Jar` button in the bottom `"Come say hi"` card.
-5. **Explicitly NOT placed in v1:** sticky top navigation bar, site-wide banners/popups, homepage hero CTA, or community add-on pages.
+   - Configured via `site.config.ts` (`support.tipUrl` / `getTipJarUrl()` / `hasTipJar()`), reading `NEXT_PUBLIC_TIP_JAR_URL` (must start with `https://`; empty/`null` by default).
+   - **When empty/`null` (default):** sets `robots: { index: false, follow: false, nocache: true }`, omits `/tip` from `sitemap.ts`, hides all `Tip Jar` / `Support Wooty` links site-wide, and renders an honest unconfigured state with zero external tip button and free ways to help (YouTube, GitHub, Discord).
+   - **When populated with a valid `https://` URL:** emits canonical `/tip`, registers `/tip` in `sitemap.ts`, renders the gold Ko-fi CTA (`target="_blank" rel="noopener noreferrer"`) with clear voluntary/no-perks/non-tax-deductible disclosure, and enables the three subtle site links below.
+2. **Site footer (`src/components/SiteFooter.tsx`)**: subtle `Tip Jar` link between `About` and `Contribute` (only when configured).
+3. **Official add-on detail sidebar (`src/app/addons/[slug]/page.tsx` via `AddonSupportCard.tsx`)**: compact, low-key `"Support Wooty"` card in the right sidebar **only when `addon.official === true` AND tip jar is configured** (never on community-authored add-ons like Wooty Lockpicking, and never mixed into the CurseForge Download button).
+4. **About page (`src/app/about/page.tsx`)**: secondary `Tip Jar` button in the bottom `"Come say hi"` card (only when configured).
+5. **Explicitly NOT placed in v1:** sticky top navigation bar, site-wide banners/popups, homepage hero CTA, community add-on pages, in-game gold mail copy, or any LLC name / mailing address on public pages.
 
-### Clean Layout Sketch (`/tip`)
-
-```text
-+----------------------------------------------------------------------+
-|  [Header: WootyLogo  Videos  Guides  Add-ons  Resources  Community   |
-|           About                             Theme  Discord  Account] |
-+----------------------------------------------------------------------+
-|                                                                      |
-|  +----------------------------------------------------------------+  |
-|  | (Purple gradient banner, matching /about)                      |  |
-|  | [TrollMascot]   [Wooty woot! pill]                             |  |
-|  |                 Tip Jar                                        |  |
-|  |                 Everything on WootyWoot.com — videos, guides,  |  |
-|  |                 and open-source add-ons — is 100% free.        |  |
-|  +----------------------------------------------------------------+  |
-|                                                                      |
-|  +----------------------------------------------------------------+  |
-|  |  Leave a tip                                                   |  |
-|  |  If a video, guide, or add-on saved you time and you want to   |  |
-|  |  say thanks, you can drop a one-time tip on Ko-fi.             |  |
-|  |                                                                |  |
-|  |  [ Gold CTA: Open Tip Jar on Ko-fi  ↗ ]                        |  |
-|  |                                                                |  |
-|  |  • Voluntary one-time tip — nothing is paywalled or unlocked   |  |
-|  |    in any add-on, guide, or video.                             |  |
-|  |  • Processed securely by Ko-fi & Stripe (no account required;  |  |
-|  |    card, Apple Pay, and Google Pay supported).                 |  |
-|  |  • Tips are voluntary gifts, not tax-deductible donations.     |  |
-|  +----------------------------------------------------------------+  |
-|                                                                      |
-|  +----------------------------------------------------------------+  |
-|  |  Free ways to help                                             |  |
-|  |  [Subscribe on YouTube]  [Star / PR on GitHub]  [Join Discord] |  |
-|  +----------------------------------------------------------------+  |
-|                                                                      |
-|  [Footer ... Tip Jar ... Fan-site disclaimer]                        |
-+----------------------------------------------------------------------+
-```
-
-*(Note on Lesson 31 / GitHub check: Because the recommended path is a static hosted external link with no third-party payment widgets or embed scripts, no external npm package or third-party code needs to be installed.)*
+*(Note on Lesson 31 / GitHub check: Because this path is a static hosted external link with no third-party payment widgets or embed scripts, no external npm package or third-party code is installed.)*
 
 ---
 
-## 4. Provider Comparison & Recommended Option
+## 4. Provider Comparison & Approved Option
 
-All rates, privacy rules, and dispute policies below were checked directly against each provider's own official documentation on 2026-12-29.
+All rates, privacy rules, and dispute policies were checked directly against each provider's own official documentation on 2026-12-29.
 
 ### Comparison Table
 
 | Option | Fees (US domestic) | Visitor UX | Personal Details of Andrew Exposed | Refunds & Chargebacks | Setup Andrew Must Do Himself |
 | --- | --- | --- | --- | --- | --- |
-| **Ko-fi (Free + Stripe only)** ⭐ *Recommended* | **0% Ko-fi fee** on one-time tips *(must toggle off default "Standard" 5% mode in Settings → Payment)* + Stripe **2.9% + $0.30** ([Ko-fi Fees](https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee), [Stripe Pricing](https://stripe.com/pricing)) | Friendly tip-jar page (`ko-fi.com/<handle>`), preset multiples or custom amount, optional public/private message, **guest checkout (no account required)**, Card + Apple Pay + Google Pay + Link ([Ko-fi Stripe](https://help.ko-fi.com/hc/en-us/articles/360007522474-Connect-your-Stripe-account-and-start-earning), [Apple Pay](https://help.ko-fi.com/hc/en-us/articles/360017645677-Offer-Apple-Pay-to-your-supporters)) | **Ko-fi page:** display name only (real name not required). **Ko-fi email confirmation:** display name + creator email. **Stripe receipt & statement:** configurable **Statement Descriptor** (e.g. `WOOTYWOOT.COM`) + Stripe **Public Details** (business/DBA name, support email, optional phone toggle, business address if shown on receipts). **Avoid connecting Personal PayPal** (leaks legal name + email). ([Ko-fi Creator Privacy](https://help.ko-fi.com/hc/en-us/articles/115004001294-What-personal-information-is-shared-on-Ko-fi-as-a-creator)) | Full refunds via Ko-fi up to 180 days (partial via Stripe); original Stripe processing fees **not** returned. Card disputes go to Stripe (**$15 USD** non-refundable dispute fee). ([Ko-fi Refunds](https://help.ko-fi.com/hc/en-us/articles/28169910467869-How-can-a-supporter-get-a-refund), [Stripe Disputes](https://support.stripe.com/embedded-connect/questions/how-disputes-work)) | Create Ko-fi account, toggle **off** Standard mode (keep 0% on one-time tips), connect a **Wooty-branded Stripe account** (with Wooty DBA/descriptor + creator email + non-home business address), leave PayPal off, hand us only the public `https://ko-fi.com/...` URL. |
-| **Stripe Payment Link (Direct)** *(Runner-up)* | **0% platform fee** + Stripe **2.9% + $0.30** US domestic cards/wallets ([Stripe Pricing](https://stripe.com/pricing)) | Clean Stripe checkout (`buy.stripe.com/...`), no account needed, Card + Apple Pay + Google Pay + Link, **"Customers choose what to pay"** + optional suggested amount & 1 custom text note field (255 chars). Feels like a store checkout, not a tip jar; no multi-tier preset buttons on one link; no recurring tips on pay-what-you-want. ([Payment Links](https://docs.stripe.com/payment-links/create), [Pay-What-You-Want](https://docs.stripe.com/payments/checkout/pay-what-you-want), [Customize](https://docs.stripe.com/payment-links/customize)) | Displays **Stripe Public Details** on Checkout, email receipts, and card statements: Business/DBA name, Website URL, Support email, Support phone (if enabled), Support/business address on receipts, and Statement Descriptor (5–22 chars). **Warning:** Reusing an existing Stripe account from another company exposes *that* company's name/descriptor! Stripe requires tips to be for content/service provided (permitted) and restricts non-charity "donations" ([Stripe Public Info](https://docs.stripe.com/get-started/account/set-up?locale=en-GB), [Descriptors](https://docs.stripe.com/get-started/account/statement-descriptors), [Stripe Tips Rules](https://support.stripe.com/questions/requirements-for-accepting-tips-or-donations)) | Full or partial refunds in Stripe Dashboard (no extra refund fee on cards; original **2.9% + $0.30** not returned). **$15 USD** dispute received fee (non-refundable) + countered fee if contested manually (returned only if won). ([Stripe Refunds](https://docs.stripe.com/refunds), [Disputes](https://docs.stripe.com/disputes/how-disputes-work)) | Use/open a dedicated Wooty Stripe account (so another business's DBA doesn't leak), configure Public Details & `WOOTYWOOT.COM` descriptor, create a `Customers choose what to pay` Payment Link, hand us the `https://buy.stripe.com/...` URL. |
-| **Buy Me a Coffee** | **5% platform fee** + Stripe **2.9% + $0.30** + **0.5% payout fee** (+1% international) ([BMC Charges](https://help.buymeacoffee.com/en/articles/8105744-how-to-calculate-charges-on-your-payment)) | Very smooth one-tap tip jar, no sign-up required, preset coffee multiples ($5 default) or custom amount, optional message; Card + Apple Pay + Google Pay + Cash App (no PayPal). ([BMC Overview](https://help.buymeacoffee.com/en/articles/10182730-what-is-buy-me-a-coffee-and-how-does-it-work)) | Good surface privacy: card statements show **"Buy Me a Coffee"** and public page shows creator display name only. Requires Stripe Standard Connect onboarding (legal name, government ID KYC, bank/tax info) + BMC manual proof-of-page verification before first $10 payout. ([BMC Statement](https://help.buymeacoffee.com/en/articles/9076381-why-is-there-a-charge-from-buy-me-a-coffee-on-my-account), [BMC Stripe Connect](https://help.buymeacoffee.com/en/articles/10025793-how-payouts-work-on-accounts-with-stripe-standard-connect), [BMC Verification](https://help.buymeacoffee.com/en/articles/8094759-how-to-submit-your-details-for-user-verification)) | Voluntary support marked non-refundable in BMC policy (creator can refund); **$15 US** non-refundable chargeback fee (7-day window to submit evidence). ([BMC Refunds](https://help.buymeacoffee.com/en/articles/8722330-buy-me-a-coffee-refund-policy), [BMC Chargebacks](https://help.buymeacoffee.com/en/articles/7917540-how-buy-me-a-coffee-handles-chargebacks-for-creators)) | Create BMC account, complete Stripe Standard Connect + government ID KYC, submit proof of `wootywoot.com` / YouTube for BMC review, hand us the public URL. |
-| **PayPal.Me** | Personal links are **forbidden for commercial/creator tips** by PayPal Terms. **PayPal Business US:** **3.49% + $0.49** (PayPal Checkout / Guest / Venmo / All Other Commercial) or **2.99% + $0.49** (standard card) + **1.50%** international. High $0.49 fixed fee eats small tips. ([PayPal.Me Terms](https://www.paypal.com/paypalme/pages/terms), [PayPal US Business Fees](https://www.paypal.com/us/business/paypal-business-fees)) | Clunky for non-PayPal users (requires PayPal account or limited Guest Checkout), no native tip-jar UX or multi-preset wall. ([PayPal.Me FAQ](https://www.paypal.com/us/cshelp/article/paypalme-frequently-asked-questions-help432)) | **Worst privacy risk:** PayPal.Me Terms state your public page displays your **name or business name, photo/logo, and city**. A **Personal** account exposes Andrew's **full legal name, email, and city** to anyone visiting the link. Even Business shows registered business name + city + support email. ([PayPal.Me Terms](https://www.paypal.com/paypalme/pages/terms)) | No refund fee, but PayPal **keeps the original transaction fee**. Standard US dispute fee **$15.00 USD** ($30.00 high-volume). ([PayPal US Business Fees](https://www.paypal.com/us/business/paypal-business-fees)) | Open/upgrade to a dedicated PayPal Business account with DBA/brand name, verify legal name & non-PO-box home address, create PayPal.Me URL. |
-| **GitHub Sponsors** | **0% total fee** on personal-account sponsorships (GitHub covers processing; 100% to developer); up to 6% on org sponsorships ([GitHub Sponsors Billing](https://docs.github.com/en/billing/concepts/third-party-payments/github-sponsors)) | **High friction for gamers:** every tipper **must sign in to a GitHub account**; cards/Patreon only (no PayPal since Feb 2023, no one-tap Apple/Google Pay guest checkout). ([About Sponsorships](https://docs.github.com/en/sponsors/sponsoring-open-source-contributors/about-sponsorships-fees-and-taxes)) | Tied to GitHub profile (`@itsandyd`). Payouts via Stripe Connect on the 22nd of the month, with a **60-day probation hold** on first payment. ([Sponsors Terms](https://docs.github.com/en/site-policy/github-terms/github-sponsors-additional-terms)) | GitHub does not process refunds (developer handles directly); chargebacks governed by Stripe terms. ([Sponsors Terms](https://docs.github.com/en/site-policy/github-terms/github-sponsors-additional-terms)) | Enable 2FA on GitHub, apply for GitHub Sponsors approval, connect Stripe Connect + tax/bank info, wait for review + 60-day first-payout hold. |
+| **Ko-fi (Free + Stripe only)** ⭐ *Approved* | **0% Ko-fi fee** on one-time tips *(must toggle off default "Standard" 5% mode in Settings → Payment → Advanced → Details → "Prefer 0% on tips")* + Stripe **2.9% + $0.30** ([Ko-fi Fees](https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee), [Ko-fi Standard](https://help.ko-fi.com/hc/en-us/articles/25143210488477-What-is-Ko-fi-Standard), [Stripe Pricing](https://stripe.com/pricing)) | Friendly tip-jar page (`ko-fi.com/<handle>`), preset multiples or custom amount, optional public/private message, **guest checkout (no account required)**, Card + Apple Pay + Google Pay + Link ([Ko-fi Stripe](https://help.ko-fi.com/hc/en-us/articles/360007522474-Connect-your-Stripe-account-and-start-earning), [Apple Pay](https://help.ko-fi.com/hc/en-us/articles/360017645677-Offer-Apple-Pay-to-your-supporters)) | **Ko-fi page:** display name only (real name/address not required). **Ko-fi email confirmation:** display name + creator email. **Stripe statement & receipt:** configurable **Statement Descriptor** (`WOOTYWOOT.COM` / `WOOTYWOOT`) + **Public Details** (public business name, Wooty support email, commercial suite/mailbox **Customer support address**, support phone off). **Stripe receipts** also display legal business name (`Pauseplayrepeat LLC`). **Keep PayPal OFF** (Personal PayPal leaks legal name + email + city). ([Ko-fi Creator Privacy](https://help.ko-fi.com/hc/en-us/articles/115004001294-What-personal-information-is-shared-on-Ko-fi-as-a-creator), [Stripe Receipts](https://docs.stripe.com/receipts)) | Full refunds via Ko-fi up to 180 days (partial via Stripe); original Stripe processing fees **not** returned. Card disputes go to Stripe (**$15 USD** non-refundable dispute fee). ([Ko-fi Refunds](https://help.ko-fi.com/hc/en-us/articles/28169910467869-How-can-a-supporter-get-a-refund), [Stripe Disputes](https://support.stripe.com/embedded-connect/questions/how-disputes-work)) | Open a **separate** WootyWoot Stripe account under `Pauseplayrepeat LLC`, configure Public Details + descriptor, create Ko-fi account, toggle off Standard 5% mode, connect the new WootyWoot Stripe account (PayPal OFF), hand us **only** the public `https://ko-fi.com/...` URL. |
+| **Stripe Payment Link (Direct)** *(Runner-up)* | **0% platform fee** + Stripe **2.9% + $0.30** US domestic cards/wallets ([Stripe Pricing](https://stripe.com/pricing)) | Clean Stripe checkout (`buy.stripe.com/...`), no account needed, Card + Apple Pay + Google Pay + Link, `"Customers choose what to pay"`. Feels like store checkout, not a tip jar. ([Payment Links](https://docs.stripe.com/payment-links/create), [Pay-What-You-Want](https://docs.stripe.com/payments/checkout/pay-what-you-want)) | Same Stripe Public Details & receipt rules as above. Reusing Pause Play Repeat's existing Stripe account would leak Pause Play Repeat's branding/descriptor. ([Stripe Public Info](https://docs.stripe.com/get-started/account/set-up?locale=en-GB), [Descriptors](https://docs.stripe.com/get-started/account/statement-descriptors)) | Full/partial refunds in Stripe Dashboard; original **2.9% + $0.30** not returned; **$15 USD** dispute fee. ([Stripe Refunds](https://docs.stripe.com/refunds), [Disputes](https://docs.stripe.com/disputes/how-disputes-work)) | Separate WootyWoot Stripe account + Payment Link. |
+| **Buy Me a Coffee** | **5% platform fee** + Stripe **2.9% + $0.30** + **0.5% payout fee** ([BMC Charges](https://help.buymeacoffee.com/en/articles/8105744-how-to-calculate-charges-on-your-payment)) | Smooth tip jar, guest checkout, no PayPal. | Card statement shows "Buy Me a Coffee"; requires Stripe Standard Connect KYC + manual proof review. | **$15 US** non-refundable chargeback fee. | Create BMC + Stripe Standard Connect + verification. |
+| **PayPal.Me** | **3.49% + $0.49** (PayPal Business US; Personal forbidden for creator tips) ([PayPal US Business Fees](https://www.paypal.com/us/business/paypal-business-fees)) | Clunky for non-PayPal users. | **Worst privacy risk:** Personal PayPal exposes full legal name, email, and city on the public PayPal.Me page. ([PayPal.Me Terms](https://www.paypal.com/paypalme/pages/terms)) | **$15.00 USD** dispute fee; original fee kept on refunds. | Open/upgrade PayPal Business account. |
+| **GitHub Sponsors** | **0% total fee** on personal accounts ([GitHub Sponsors Billing](https://docs.github.com/en/billing/concepts/third-party-payments/github-sponsors)) | High friction: tipper must sign in to GitHub; no one-tap Apple/Google Pay guest checkout. | Tied to GitHub profile (`@itsandyd`); 60-day first-payout hold. | Developer handles refunds; Stripe governs chargebacks. | Enable 2FA, apply, connect Stripe Connect. |
 
-### Single Best Recommendation
+---
 
-**Use a hosted external link to Ko-fi (Free tier, 0% platform fee on one-time tips) connected to Stripe only (skip PayPal).**
+## 4.5 Verified LLC, Separate Stripe Account, Suite/Mailbox Address & Public Visibility Rules
 
-Why this wins over every alternative:
-1. **Lowest fees with real tip-jar UX:** Matches direct Stripe on fees (**0% platform fee + 2.9% + $0.30**), beating Buy Me a Coffee (5% + 0.5% payout) and PayPal Business (3.49% + $0.49), while giving WoW players and YouTube viewers a familiar, frictionless guest-checkout tip jar with Apple Pay, Google Pay, cards, and optional tip notes.
-2. **Best privacy control:** Keeping PayPal disconnected avoids PayPal's Personal-account legal-name/city leak, and connecting a Wooty-branded Stripe account lets Andrew control the statement descriptor (`WOOTYWOOT.COM`), creator email, and non-residential business details.
-3. **CurseForge-native:** Ko-fi is explicitly named in CurseForge's Moderation Policies as an allowed personal donation platform and integrates cleanly with CurseForge's built-in `Donation Method` button.
-4. **Zero payment code in `wootywoot`:** Adding one public URL to `site.config.ts` keeps all checkout, PCI, receipts, and dispute infrastructure on Ko-fi/Stripe—no backend payment endpoints, no webhooks, no secrets, and no payment-code attack surface.
+Verified directly against Stripe's and Ko-fi's official documentation on 2026-12-29:
 
-*(Fallback: If Andrew strongly prefers not to create a Ko-fi account at all, a **Direct Stripe Payment Link** using `Customers choose what to pay` on a **dedicated Wooty-branded Stripe account** is the cleanest runner-up—just never reuse a Stripe account whose public details/descriptor belong to PausePlayRepeat or another unrelated business.)*
+### 1. Separate Stripe Account under `Pauseplayrepeat LLC`
+- **Allowed & recommended:** Stripe explicitly recommends creating separate Stripe accounts for independent projects/websites that share one legal entity / EIN ([Create and manage multiple Stripe accounts](https://support.stripe.com/questions/create-and-manage-multiple-stripe-accounts)): *"Use separate Stripe accounts for projects, websites, or businesses that operate independently from one another... If your projects or businesses operate under the same legal entity, you can use the same tax ID and business information across multiple accounts. Provide suitable public business information to avoid customer confusion."*
+- **How under an existing Stripe login:** In the Stripe Dashboard, click the account name in the top-left corner → **New account** (or sign in with the existing Stripe login during Ko-fi's Connect onboarding; Stripe's single-platform connection policy requires separate accounts per third-party platform anyway — [Security, permissions, and access levels](https://support.stripe.com/questions/security-permissions-and-access-levels-when-connecting-your-stripe-account-to-a-third-party-platform)).
+- **Legal Entity Sharing warning:** Stripe's [Legal Entity Sharing](https://support.stripe.com/questions/legal-entity-sharing) lets Andrew select the existing `Pauseplayrepeat LLC` legal entity to reuse its verified EIN/company info. **Important:** Stripe may initially copy business profile / support details from the existing Pause Play Repeat account (copied, not synced) — Andrew **must** immediately edit **Settings → Business → Business details → Public details** on the new WootyWoot account so Pause Play Repeat's website, email, and descriptor do not remain on it.
+
+### 2. Commercial Suite/Mailbox Address vs. PO Box vs. Physical Address on Stripe
+Stripe has **three separate address fields** with different rules:
+1. **Public details → Customer support address (`business_profile.support_address`):** **Commercial suite/mailbox accepted.** Stripe's [Receipts](https://docs.stripe.com/receipts) and [Customize invoices](https://docs.stripe.com/invoicing/customize) docs treat `Customer support address` as a separate customer-facing mailing address (if left blank, Stripe falls back to the legal `Business address`). Ko-fi's official [Connect your Stripe account](https://help.ko-fi.com/hc/en-us/articles/360007522474-Connect-your-Stripe-account-and-start-earning) guide explicitly notes creators use virtual mailboxes here for privacy. **Action:** Set `Customer support address` to Pauseplayrepeat LLC's commercial suite/mailbox address (from `ppr-academy`'s `DESIGN.md` line 10 — kept out of this repo).
+2. **Legal / Registered business address (`Settings → Business → Business details → Business address`):** Stripe's [Requirements for having a US Stripe account](https://support.stripe.com/questions/requirements-for-having-a-us-stripe-account) and [Update your business address](https://support.stripe.com/questions/update-your-business-address) require a valid physical US operating address and reject literal PO Boxes, Highway Contract Boxes, and private mailboxes. Stripe's stricter July 1, 2025 automated CMRA / virtual-mailbox / registered-agent screening applies **only to Issuing, Treasury, Opal, and Corporate Card accounts** — Stripe explicitly confirms those accounts *"will still be able to use Stripe for payment processing and other products"* ([Physical presence requirement FAQ](https://support.stripe.com/questions/physical-presence-requirement-faq), [Address validation](https://docs.stripe.com/issuing/commercial-compliance/address-validation)). If Andrew uses **Legal Entity Sharing** with `Pauseplayrepeat LLC`, Stripe reuses the already-verified legal entity address on file (and if Stripe ever requests proof of business address under [Verifying your business address](https://support.stripe.com/questions/verifying-your-business-address), it asks for a lease, utility bill, tax return, or Articles of Organization). Because `Customer support address` overrides what appears on customer receipts, the legal business address stays off receipts as long as `Customer support address` is populated.
+3. **Personal Representative / Beneficial Owner (25%+) address (KYC):** Required by US law (name, DOB, residential address, SSN — [Beneficial Ownership Requirements: United States](https://support.stripe.com/questions/beneficial-ownership-requirements-united-states), [KYC obligations](https://support.stripe.com/questions/know-your-customer-obligations)). **Strictly private** — visible only to the Stripe account owner and admins, **never** shown to tippers or customers ([Submit beneficial ownership information](https://support.stripe.com/questions/submit-beneficial-ownership-information-from-the-stripe-dashboard)).
+
+### 3. Ko-fi Name, Email & Address Rules
+- **Signup:** Ko-fi requires only basic account details (email, password, handle, display name). **Real legal name and street/mailing address are NOT required** unless selling/shipping physical shop items ([What personal information is shared on Ko-fi as a creator?](https://help.ko-fi.com/hc/en-us/articles/115004001294-What-personal-information-is-shared-on-Ko-fi-as-a-creator)).
+- **Public Ko-fi page:** Displays display name (`Wooty` / `WootyWoot`) and bio/handle only. No email, real name, or mailing address.
+- **Ko-fi email confirmation:** Displays creator **display name** + **Ko-fi account email** ([Connect your Stripe account](https://help.ko-fi.com/hc/en-us/articles/360007522474-Connect-your-Stripe-account-and-start-earning)). Use a dedicated Wooty email (never personal Gmail).
+
+### 4. Public Business Name, Statement Descriptor & DBA Rules
+- **Public Business Name (DBA):** Set to `WootyWoot` and Website URL to `https://wootywoot.com` on the new Stripe account while keeping IRS Legal Business Name as `Pauseplayrepeat LLC` ([IRS documentation must match](https://support.stripe.com/questions/irs-documentation-must-match-business-name-and-tax-id-number-(tin)-for-us-based-businesses)).
+- **Statement Descriptor:** Set Statement Descriptor to **`WOOTYWOOT.COM`** (13 chars; fits 5–22 char rule) and Shortened Descriptor (prefix) to **`WOOTYWOOT`** (9 chars; fits 2–10 char prefix rule without truncation). Per [Statement descriptors](https://docs.stripe.com/get-started/account/statement-descriptors) and [What is a statement descriptor](https://support.stripe.com/questions/what-is-a-statement-descriptor-and-how-do-i-update-it), Stripe's US matching algorithm checks descriptors against your **DBA, website URL, or legal entity name**, and explicitly permits a clear website URL.
+- **DBA filing caveat:** No state DBA certificate is required during normal onboarding when matching your brand/website URL. However, if Stripe ever triggers a manual further-review check ([Supporting documents to further review the account](https://support.stripe.com/questions/supporting-documents-to-further-review-the-account)), Stripe lists a state **DBA / Fictitious Business Name statement** alongside the IRS EIN letter (CP 575) as a supporting document for operating under a trade name different from the LLC's legal name.
+
+### 5. Exact Public Visibility Map (What Tippers See)
+
+| Touchpoint | Name Shown | Email Shown | Address Shown | Notes & Source |
+| --- | --- | --- | --- | --- |
+| **a. Ko-fi public page** | Display name (`Wooty` / `WootyWoot`) | None | None | Real name & address never shown ([Ko-fi Creator Privacy](https://help.ko-fi.com/hc/en-us/articles/115004001294-What-personal-information-is-shared-on-Ko-fi-as-a-creator)). |
+| **b. Ko-fi confirmation email** | Display name (`Wooty` / `WootyWoot`) | Ko-fi account email (use dedicated Wooty email) | None | Always sent by Ko-fi after a tip ([Ko-fi Stripe Guide](https://help.ko-fi.com/hc/en-us/articles/360007522474-Connect-your-Stripe-account-and-start-earning)). |
+| **c. Card / bank statement** | Statement descriptor (`WOOTYWOOT.COM` / `WOOTYWOOT`) | None | None *(some card issuers display merchant city/state or bank-mapped friendly name)* | Keep **Show phone number on receipts/statements** OFF. Amex may show `Stripe` while pending for ~48h ([Stripe Descriptors](https://docs.stripe.com/get-started/account/statement-descriptors), [Friendly Names](https://support.stripe.com/questions/why-do-customers-see-statement-descriptors-that-don-t-match-what-i-ve-set-in-stripe)). |
+| **d. Stripe receipt email / hosted receipt URL** | Public business name / descriptor **AND** Legal business name (`Pauseplayrepeat LLC` — required by Stripe compliance) | Stripe Customer support email (dedicated Wooty email) | Stripe **Customer support address** (Pauseplayrepeat LLC's commercial suite/mailbox address) | Per [Stripe Receipts](https://docs.stripe.com/receipts), compliance requires Legal business name, Customer support address, Customer support email, and Privacy policy URL on receipts. Ko-fi's FAQ states Stripe also sends a receipt; note that if Ko-fi passes `receipt_email` on the direct-charge PaymentIntent, Stripe emails a receipt even if `Successful payments` is toggled off in Stripe Dashboard. |
+| **e. Card dispute / bank lookup / Stripe Charge Lookup** | Public business name (`WootyWoot`), statement descriptor, and (in bank/network dispute records) legal entity (`Pauseplayrepeat LLC`) | Customer support email (dedicated Wooty email) | Public Customer support address / city (suite/mailbox address) | Via [Stripe Charge Lookup](https://support.stripe.com/charge-lookup) or issuing bank ([Disputing a purchase](https://support.stripe.com/questions/disputing-a-purchase-made-through-stripe)). |
+
+### 6. Explicit Leak Check
+- **Where `Pauseplayrepeat LLC` and its commercial suite/mailbox address can still appear:** On **Stripe email/web receipts** (required by Stripe receipt compliance) and in **bank dispute / charge-lookup records** if a tipper looks up or disputes a charge. **Nowhere** on `wootywoot.com`, Ko-fi's public page, or Ko-fi's confirmation email.
+- **Can Andrew's personal legal name or personal home address EVER be shown to tippers?**
+  - **No — provided all four safeguards are followed:**
+    1. Account legal entity is **`Pauseplayrepeat LLC` (Company/LLC)** — NOT Individual / Sole Proprietor.
+    2. **Customer support address** in Stripe Public Details is explicitly filled with **Pauseplayrepeat LLC's commercial suite/mailbox address** (leaving it blank makes Stripe fall back to the legal `Business address` on receipts!).
+    3. Ko-fi email & Stripe Customer support email both use a **dedicated Wooty email** (not personal Gmail), **Show support phone number** is toggled **OFF**, and **PayPal is NOT connected**.
+    4. Andrew's personal KYC details (representative/beneficial owner legal name, DOB, SSN, residential address) are **never displayed to customers or tippers** — Stripe restricts them to the account owner and admins ([Submit beneficial ownership information](https://support.stripe.com/questions/submit-beneficial-ownership-information-from-the-stripe-dashboard)).
 
 ---
 
 ## 5. In-Game Gold Option & Blizzard Risk Analysis
 
-Andrew originally suggested: *"tip me in-game, like gold, at WootyWoot on the Horde side PVP, or go to wootywoot.com and just tip me directly there."*
+Andrew originally floated an in-game gold mail option, then accepted the five-point plan omitting it on 2026-12-29 18:43:10 Taipei.
 
 ### 5.1 Blizzard UI Add-On Development Policy (Hard Rules)
 Source: [Blizzard UI Add-On Development Policy](https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534)
 - **Rule 1 (Free of charge):** Add-ons must be 100% free. No premium versions, no paid features, no unlocking anything via cash tips or in-game gold.
-- **Rule 4 & 5 (No ads / no in-game donation requests):** *"Add-ons may not include requests for donations... such requests should be limited to the add-on website or distribution site and should not appear in the game."* → **Zero tip buttons, tip prompts, or donation links inside Wooty Portals or any Wooty add-on.**
-- **Rule 7 (EULA / ToU):** Must follow the [Blizzard EULA](https://www.blizzard.com/en-us/legal/fba4d00f-c7e4-4883-b8b9-1b4500a402ea/blizzard-end-user-license-agreement)—never connect in-game gold to real money, never offer anything in exchange for gold, and never imply perks.
+- **Rule 4 & 5 (No ads / no in-game donation requests):** Zero tip buttons, tip prompts, or donation links inside Wooty Portals or any Wooty add-on.
+- **Rule 7 (EULA / ToU):** Never connect in-game gold to real money or offer perks.
 
-### 5.2 CRITICAL Account-Risk Warning: Receiving Mailed Gold from Strangers in WoW Forever
-Asking strangers on `wootywoot.com` or CurseForge to mail in-game gold to `WootyWoot` carries a **serious, documented Blizzard account-action risk**—which Andrew's own YouTube channel (`@itswootywoot`) literally published a Short about **today (2026-12-29, 14:00 Taipei)** ([vUJ6ZesAZig](https://youtube.com/shorts/vUJ6ZesAZig), *"Free Gold Can Risk Your WoW Forever Account"*; vault research note: `/Users/adysart/wow-reels/vault/Videos/Free gold account risk Short Dec25.md`):
-
-- **[Kaivax, Oct 1, 2026 — Actions Taken Against Botting and RMT](https://us.forums.blizzard.com/en/wow/t/actions-taken-against-botting-and-rmt/2368705):** Blizzard added an in-game warning on stranger trades/mail in WoW Forever: *"Be wary of accepting gold from unknown or suspicious sources. If the provider is engaged in Real Money Transactions, you could put your account at risk of closure."* And stated: *"any account belonging to any player that is found to have participated in generating, selling, buying, or receiving illicit gold is subject to the gold being removed, account suspensions, or permanent account closures."*
-- **[Kaivax, Sep 28, 2026](https://us.forums.blizzard.com/en/wow/t/2364933/43):** *"If it becomes apparent that a recipient knew or should-have-known that gold wasn't from a legitimate source, they may be subject to account actions as well,"* urging players *"to be very cautious when it comes to accepting gifts from strangers or other one-sided transactions."*
-- **[Kaivax, Oct 13, 2026 — Temporary Economy Holds for RMT](https://us.forums.blizzard.com/en/wow/t/temporary-economy-holds-for-rmt/2381433):** Suspected accounts can be placed on a **Temporary Economy Hold** (blocking trade, mail, guild bank, and Auction House while Blizzard investigates), with Blizzard explicitly noting *"There may be false positives."*
-- **[Kaivax, Jul 30, 2025](https://us.forums.blizzard.com/en/wow/t/buying-gold-from-third-parties-is-forbidden/2139797/1):** *"you should only accept gold from players that you know, or through crafting or profession agreements made using in-game chat."*
-- **[Blizzard Support / Orlyia, Jan 20, 2025](https://us.forums.blizzard.com/en/wow/t/randomly-sent-gold-by-a-stranger/2047590):** Confirmed that filing a support ticket when a stranger mails unexpected gold is *"exactly the correct course of action."*
-
-**Why we strongly recommend OMITTING the in-game gold mail option:**
-1. **Direct risk to Andrew's WoW account:** Inviting strangers from the internet to mail one-sided gold to `WootyWoot` means Andrew cannot verify whether any sender bought/botted their gold (or whether a griefer intentionally sends tainted gold). One bad mail could trigger a Temporary Economy Hold, suspension, or permanent closure.
-2. **Direct contradiction with today's Short (`vUJ6ZesAZig`):** Telling viewers *"Don't know them? Don't take it"* on YouTube while putting *"Mail free gold to WootyWoot"* on `wootywoot.com` undermines both Andrew's advice and his own safety.
-3. **Realm ambiguity:** Vault records (`Faction balance PvP Nov10.md`, `Plan Magetunnel integration 2026-12-09.md`) confirm WoW Forever uses regional PvP rulesets (North America / EU, one faction per PvP ruleset). If Andrew still chooses to include an in-game gold line despite the RMT risk, we will need him to confirm his exact region (`US` vs `EU`) and exact in-game realm/character address.
+### 5.2 Account-Risk Basis for Omitting In-Game Gold Mail
+Blizzard's WoW Forever RMT enforcement ([Kaivax Oct 1, 2026](https://us.forums.blizzard.com/en/wow/t/actions-taken-against-botting-and-rmt/2368705), [Sep 28, 2026](https://us.forums.blizzard.com/en/wow/t/2364933/43), [Temporary Economy Holds Oct 13, 2026](https://us.forums.blizzard.com/en/wow/t/temporary-economy-holds-for-rmt/2381433)) warns that accepting mailed gold from strangers can trigger gold removal, Temporary Economy Holds, suspension, or permanent account closure—the exact warning Andrew's own Short (`vUJ6ZesAZig`, 2026-12-29) gave viewers. Therefore, **zero in-game gold mail copy** appears anywhere on `/tip` or CurseForge.
 
 ---
 
 ## 6. CurseForge Link Coordination (for Wooty · Portals)
 
-Checked against CurseForge's official support documentation:
-- [CurseForge Moderation Policies](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies) (updated Oct 22, 2026)
-- [CurseForge Project Submission Guide and Tips](https://support.curseforge.com/support/solutions/articles/9000199552-project-submission-guide-and-tips)
-- [Supported HTML Tags & CSS for Project Descriptions](https://support.curseforge.com/support/solutions/articles/9000284625-supported-html-tags-css-for-project-descriptions)
+Checked against [CurseForge Moderation Policies](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies), [Project Submission Guide](https://support.curseforge.com/support/solutions/articles/9000199552-project-submission-guide-and-tips), and [Supported HTML Tags](https://support.curseforge.com/support/solutions/articles/9000284625-supported-html-tags-css-for-project-descriptions):
 
-### Verified CurseForge Rules
-1. **Built-in `Donation Method` field:** Under *Project Tab → Select Project → Donation Method*, CurseForge lets the project owner configure **one** supported donation method (e.g., Ko-fi, Patreon, PayPal) to display a visible one-click Donate button on the project page.
-2. **Description links:** CurseForge explicitly allows `"Personal donations (such as ko-fi, Patreon, etc..)"` and `"Personal websites"` in the project description, subject to three strict rules:
-   - Must appear **at the bottom of the page, following the project description**.
-   - Must be of **reasonable/civil size** so it doesn't overwhelm or distract from the add-on info.
-   - Must **never advertise paywalled or donor-exclusive features**, and must obey the game developer's EULA/ToS (Blizzard's UI Add-On Policy).
-3. **HTML linkouts:** Standard `<a href="https://...">` links to `wootywoot.com/tip` and `ko-fi.com/...` are allowed (only iframe embeds are restricted to CurseForge's whitelisted domains).
-
-### Coordination Plan (after Andrew approves)
 - **Inside the add-on (`wooty-portals` Lua/UI):** **Zero** tip buttons, **zero** donation text, **zero** tip URLs.
-- **CurseForge `Donation Method` field (Wooty · Portals / Andrew):** Set to Andrew's Ko-fi URL (once created).
-- **CurseForge Project Description (bottom footer only):** Add one modest line at the very end, e.g.:
+- **CurseForge `Donation Method` field (after live launch):** Set to Andrew's public Ko-fi URL.
+- **CurseForge Project Description (bottom footer only, after live launch):** One modest line at the very end:
   > *Wooty Portals is 100% free and open source. Optional tips are welcome at [wootywoot.com/tip](https://wootywoot.com/tip) — tipping never unlocks features or perks.*
 
 ---
 
 ## 7. What's Included / What's Not Included
 
-### Included (once spec is approved)
-- Typed `support` configuration block in `site.config.ts` (public tip URL, provider label, voluntary/no-perks note — no secrets).
-- New game-neutral `/tip` route (`src/app/tip/page.tsx`) matching `wootywoot`'s dark-first/light design tokens, troll mascot banner, clear no-perks/voluntary disclosure, external CTA button (`target="_blank" rel="noopener noreferrer"`), and "Free ways to help" links (YouTube, GitHub, Discord).
-- Register `/tip` in `src/app/sitemap.ts` and canonical metadata (`buildAlternates("/tip")`).
-- Subtle `Tip Jar` links in:
-  - `src/components/SiteFooter.tsx`
-  - `src/app/about/page.tsx` (`Come say hi` CTA card)
-  - `src/app/addons/[slug]/page.tsx` sidebar (**official Wooty add-ons only**, `addon.official === true`)
-- Unit/static tests (`tests/`) verifying `/tip` config behavior, no-perks disclosure presence, official-only sidebar gating, and sitemap inclusion.
-- Coordinated copy guidance handed back to Wooty · Portals for the CurseForge `Donation Method` field and bottom-of-description link.
+### Included (built in private preview on `spec/tip-jar`)
+- Typed `support` configuration block + `parseTipJarUrl`, `getTipJarUrl`, `hasTipJar` helpers in `site.config.ts` reading `NEXT_PUBLIC_TIP_JAR_URL` (empty/`null` by default; must start with `https://`).
+- New game-neutral `/tip` route (`src/app/tip/page.tsx`) with:
+  - Default empty state (`robots: noindex, nofollow, nocache`, honest "Tip jar isn't live yet" message, zero external tip button, "Free ways to help" links).
+  - Configured preview/live state (canonical `/tip`, gold Ko-fi CTA with `target="_blank" rel="noopener noreferrer"`, voluntary/no-perks/non-tax-deductible disclosure, "Free ways to help" links).
+- Conditional registration of `/tip` in `src/app/sitemap.ts` (omitted when empty; included when configured).
+- Conditional subtle links (all hidden when `tipUrl` is empty/`null`):
+  - `src/components/SiteFooter.tsx` (`Tip Jar` link next to `About` / `Contribute`)
+  - `src/app/about/page.tsx` (`Tip Jar` secondary button in `"Come say hi"` card)
+  - `src/components/AddonSupportCard.tsx` wired into `src/app/addons/[slug]/page.tsx` right sidebar (**only when `addon.official === true` AND configured**).
+- Unit tests (`tests/tip-jar.test.ts`) verifying both empty and populated states, official-only add-on gating, sitemap gating, metadata robots/canonical, zero in-game gold wording, and zero LLC/mailing-address leakage.
 
 ### Not Included (out of scope for v1)
-- **Zero payment code** in `wootywoot` (no Stripe SDK, no Checkout API routes, no webhooks, no Convex payment tables, no payment env secrets).
-- **Zero in-game add-on changes** (no tip button, slash command, or donation text in Wooty Portals).
-- **Zero paywalls, donor tiers, supporter badges, or exclusive features** on `wootywoot.com` or in any add-on.
-- **No recurring subscriptions / memberships / merch shop** in v1 (one-time tips only, keeping Ko-fi at 0% platform fee).
-- **No top-navbar button, site-wide banner, or modal popups.**
-- **No in-game gold mail prompt** (recommended omitted unless Andrew explicitly overrides in `Q2`).
-- **No accounts created, links published, or deploys executed** as part of this planning spec.
+- **Zero payment code** in `wootywoot` (no Stripe SDK, PayPal SDK, Checkout API routes, webhooks, payment env secrets, or new npm packages).
+- **Zero mailing address or LLC name** in the repo's app code or public pages.
+- **Zero in-game add-on changes** and **zero in-game gold mail prompts**.
+- **Zero paywalls, donor tiers, supporter badges, recurring memberships, top-nav links, or popups.**
+- **No merge, push, PR, Vercel/Convex deploy, account creation, or spending** until Andrew signs off on the preview and supplies his public Ko-fi URL.
 
 ---
 
-## 8. Decisions Needed from Andrew (`Q1`–`Q5`)
+## 8. Decisions Made (`Q1`–`Q5`) & Remaining Gate
 
-Each question below is a decision only Andrew can make, worded so `"yes"` accepts the recommended answer:
+| # | Decision | Status |
+| --- | --- | --- |
+| Q1 | Provider: **Ko-fi (Free, 0% on one-time tips) + Stripe only** (no PayPal), hosted external link, zero payment code in `wootywoot` | **Approved** (Andrew, 2026-12-29 18:43:10 Taipei: *"Yeah, we can use coffee. That's fine."*) |
+| Q2 | Omit in-game gold mail option (protect WoW account & align with Dec 29 Short) | **Approved** (accepted in five-point plan, 2026-12-29 18:43:10 Taipei) |
+| Q3 | Game-neutral `/tip` page + subtle links in Footer, `/about`, and official add-on sidebars only (no top-nav clutter or popups) | **Approved for private preview** (empty by default; live launch awaits preview sign-off) |
+| Q4 | Brand & privacy: separate WootyWoot Stripe account under `Pauseplayrepeat LLC`, `WOOTYWOOT.COM` descriptor, dedicated Wooty email, and Pauseplayrepeat LLC's commercial suite/mailbox address as Customer support address (kept out of repo) | **Approved** (Andrew, 2026-12-29 18:43:10 & 18:43:45 Taipei) |
+| Q5 | CurseForge: Donation Method → Ko-fi + modest bottom-of-description link to `wootywoot.com/tip`, zero in-game add-on text (Wooty · Portals coordinates after live launch) | **Approved for post-launch** |
 
-❓ **Q1 — Provider & setup path**: Should we use a **hosted external link to Ko-fi (Free tier, 0% platform fee on one-time tips)** connected to **Stripe only** (no PayPal), keeping **zero payment code** in `wootywoot`? *(Alternative: a direct Stripe Payment Link if you don't want a Ko-fi account — just on a Wooty-branded Stripe account, not another business's DBA.)*
-
-➡️ Yes — use **Ko-fi (Free, 0% on one-time tips) + Stripe only** as a hosted external link, with zero payment code in `wootywoot`.
-
----
-
-❓ **Q2 — Drop the in-game gold mail option?**: Because Blizzard's WoW Forever RMT policy warns that receiving illicit gold from strangers can trigger gold removal, Temporary Economy Holds, or account closure—and your own Short published today (`vUJ6ZesAZig`, *"Free Gold Can Risk Your WoW Forever Account"*) tells players not to accept free gold from strangers—should we **omit** the "mail gold to WootyWoot" option from the website and CurseForge and stick to cash tips via `/tip` only? *(If you still want an in-game gold line despite the account risk, tell us your exact region — US or EU — and realm name.)*
-
-➡️ Yes — **omit** the in-game gold mail option to protect your WoW account and stay consistent with today's Short.
-
----
-
-❓ **Q3 — Where the tip jar lives on `wootywoot.com`**: Should we put the tip jar on a dedicated, game-neutral **`/tip`** page linked from the **site footer** (`Tip Jar`), the **`/about`** page CTA card, and the right sidebar on **official Wooty add-on pages** (`/addons/wooty-portals`, not community add-ons like Wooty Lockpicking), while keeping the top nav bar and homepage hero uncluttered?
-
-➡️ Yes — dedicated **`/tip`** page + subtle links in the footer, `/about`, and official add-on sidebars (no top-nav clutter or popups).
-
----
-
-❓ **Q4 — Brand identity & personal privacy on receipts/statements**: Will you configure the tip processor under a **WootyWoot brand identity** (display name `Wooty` / `WootyWoot`, Stripe statement descriptor `WOOTYWOOT.COM`, a dedicated creator/support email, and a non-residential business/registered address in Stripe Public Details—separate from PausePlayRepeat or personal PayPal) so your personal legal name, personal Gmail, and home address stay off receipts and bank statements?
-
-➡️ Yes — set up under WootyWoot brand details (dedicated support email, `WOOTYWOOT.COM` descriptor, non-home business address, and no personal PayPal).
-
----
-
-❓ **Q5 — CurseForge link coordination (with Wooty · Portals)**: On the Wooty Portals CurseForge page, should we point CurseForge's built-in **Donation Method** button to your Ko-fi URL and add one modest bottom-of-description link to `wootywoot.com/tip` (with zero tip buttons or donation text inside the add-on itself per Blizzard's policy)?
-
-➡️ Yes — set CurseForge's Donation Method to Ko-fi and add one modest bottom-of-description link to `wootywoot.com/tip`, with nothing inside the add-on.
+**Remaining gate before live launch:** Andrew reviews the private preview screenshots, sets up his own WootyWoot Stripe + Ko-fi accounts (Section 11), gives go-ahead to merge & deploy, and sends back **only** the public `https://ko-fi.com/...` URL.
 
 ---
 
 ## 9. Domain Vocabulary (`GLOSSARY.md` Check)
 
-Checked against `GLOSSARY.md` and `.claude/skills/domain-modeling/SKILL.md`:
-- No existing glossary term (`Game`, `Current Game`, `Add-on`, `Guide`, `Video`, `Resource`, `Member`, `Admin`, `Bookmark`, `Comment`, `Submission`) conflicts with the tip jar feature.
-- Because v1 is a single hosted external link (not a persisted database entity or workflow), **no new glossary term is strictly required**.
-- Optional post-approval addition (if Andrew wants canonical wording locked across site & CurseForge copy): add **Tip Jar** under `### Site & Games` (`_Avoid_: donate, donation, sponsor, premium`) so copy consistently frames tips as voluntary gifts with zero perks and stays aligned with Stripe's tip-vs-charity distinction.
-- `GLOSSARY.md` has **not** been modified in this draft; no ADR is needed (swapping a static link is easily reversible).
+Checked against `GLOSSARY.md`: no existing glossary term conflicts with the tip jar feature, and v1 introduces no persisted domain entity. `GLOSSARY.md` stays unchanged; no ADR is needed.
 
 ---
 
-## 10. How We'll Know It's Done (Verification Plan & Rollback)
+## 10. Verification Plan & Rollback
 
-After Andrew approves this spec and supplies his public tip URL:
+1. **Isolated build & checks on `/Volumes/T7 Shield`** (`build-copy`, keeping internal worktree free of `node_modules` and `.next`):
+   - `bun install --frozen-lockfile`, `bun run typecheck`, `bunx tsc -p convex/tsconfig.json --noEmit`, `bun run lint`, `bun test`.
+   - **Build A (default empty `NEXT_PUBLIC_TIP_JAR_URL`):** verify `/`, `/about`, `/addons/wooty-portals`, `/tip`, `/sitemap.xml` render 0 tip links/CTAs and `/tip` emits `noindex`.
+   - **Build B (sample preview `NEXT_PUBLIC_TIP_JAR_URL=https://ko-fi.com/wootywoot-sample-preview`):** verify HTTP 200 on `/tip`, `/about`, `/addons/wooty-portals`, `/addons/wooty-lockpicking`, `/sitemap.xml`, confirm `wooty-lockpicking` (`official: false`) shows no Support Wooty card, and capture rendered PNG screenshots (desktop dark/light, mobile dark, official add-on sidebar, footer + about) on `/Volumes/T7 Shield`.
+2. **Rollback:**
+   - **During preview (before merge):** zero live impact (`spec/tip-jar` is local-only and unpushed; delete branch or discard worktree to drop completely).
+   - **After future live launch:** remove or clear `NEXT_PUBLIC_TIP_JAR_URL` in Vercel env settings and redeploy (instantly hides all tip links and turns `/tip` to `noindex` unconfigured state), or `git revert` the feature commit. Zero database migrations or payment state to unwind.
 
-1. **Automated checks (in a fresh Neon worktree branch per playbook):**
-   - `bun run typecheck` passes with 0 errors.
-   - `bun run lint` passes with 0 errors/warnings.
-   - `bun test` passes, including new tests covering:
-     - `/tip` renders the configured external URL with `rel="noopener noreferrer"` and clear no-perks/voluntary disclosure.
-     - Graceful fallback state when `tipUrl` is `null`/unset.
-     - Official add-on pages (`official: true`) show the sidebar link to `/tip`; community add-on pages (`official: false`) do **not**.
-     - `/tip` appears in `sitemap.ts`.
-   - `bun run build` completes cleanly with static/ISR rendering for `/tip`.
-2. **Manual pre-deploy spot checks:**
-   - Verify light and dark modes on desktop and mobile widths for `/tip`, footer, `/about`, and `/addons/wooty-portals`.
-   - Click the external tip link and confirm the destination page displays **WootyWoot** branding (not another business's DBA or Andrew's personal legal name/address) and supports guest checkout + card/Apple Pay/Google Pay with 0% Ko-fi fee enabled (Standard mode toggled off).
-   - Confirm against this approved spec that every included item matches and zero out-of-scope items (no payment code, no in-game add-on text, no community-addon tip card, no unapproved gold-mail line) crept in.
-3. **Rollback:**
-   - Instant safe rollback at any time: set `siteConfig.support.tipUrl = null` (hides the external CTA cleanly) or `git revert` the single feature commit and redeploy—no database migration or payment state to unwind.
+---
+
+## 11. Andrew's Ordered Setup Steps (Self-Service)
+
+> **Privacy rule:** You create both accounts yourself. **Never** send any bot your ID, SSN, EIN, bank details, or logins — send back **only** your public `https://ko-fi.com/...` URL when ready to go live.
+
+1. **Open a separate Stripe account for WootyWoot under `Pauseplayrepeat LLC` (do NOT connect Pause Play Repeat's existing Stripe account):**
+   - Sign in to your existing Stripe Dashboard, click your account name in the top-left corner → **New account**, and name it `WootyWoot`.
+   - Reuse **`Pauseplayrepeat LLC`** via Stripe's Legal Entity Sharing (keeps `Pauseplayrepeat LLC` + its EIN as the legal entity, never Individual/Sole Proprietor).
+   - Immediately open **Settings → Business → Business details → Public details** on the new `WootyWoot` account and overwrite any copied Pause Play Repeat fields:
+     - **Public business name (DBA):** `WootyWoot`
+     - **Website:** `https://wootywoot.com`
+     - **Statement descriptor:** `WOOTYWOOT.COM` (Shortened descriptor: `WOOTYWOOT`)
+     - **Customer support email:** dedicated Wooty support email (not personal Gmail, not Pause Play Repeat email)
+     - **Customer support address:** Pauseplayrepeat LLC's commercial suite/mailbox address (do **not** leave blank, or Stripe falls back to the legal business address on receipts)
+     - **Show phone number on receipts / statements:** **OFF** (unless using a dedicated business number)
+   - Link the `Pauseplayrepeat LLC` bank account for payouts and verify the account is active for live payments.
+2. **Create the Ko-fi account:**
+   - Sign up at `ko-fi.com` using the dedicated Wooty email (not personal Gmail).
+   - Choose your public handle (e.g., `wootywoot` if available) and set Display Name to **`Wooty`** or **`WootyWoot`**.
+   - Leave real legal name and mailing address off your public profile; keep the page focused on one-time tips only (no memberships, shop, or perks).
+3. **Turn OFF Ko-fi's default 5% Standard mode (so one-time tips are 0% Ko-fi fee):**
+   - In Ko-fi, go to **Settings → Payment**, scroll to **Advanced**, click **Details** on the **Ko-fi Standard** card, and choose **"Prefer 0% on tips"**.
+   - Confirm your plan shows **Ko-fi Free (0% on one-time tips)**.
+4. **Connect the new WootyWoot Stripe account in Ko-fi — and keep PayPal OFF:**
+   - In Ko-fi **Settings → Payment**, connect **Stripe** and select the new **`WootyWoot`** Stripe account (double-check you did not select Pause Play Repeat's Stripe account).
+   - Enable card payments + Apple Pay / Google Pay as offered by Stripe.
+   - Leave **PayPal disconnected / OFF** (avoids PayPal's higher fees and legal-name/city exposure).
+5. **Quick self-check & hand off ONLY the public URL:**
+   - Open your `https://ko-fi.com/<your-handle>` page in an incognito window and verify:
+     - Only `Wooty` / `WootyWoot` shows (no personal legal name, no home address, no Pause Play Repeat branding).
+     - Guest card / Apple Pay / Google Pay tip option works without signing into Ko-fi.
+   - Optional: send yourself a $1 test tip on a separate card to confirm the confirmation email, Stripe receipt, and bank statement descriptor (`WOOTYWOOT.COM`) look right.
+   - Send back **only** the public `https://ko-fi.com/<your-handle>` URL (never ID, EIN, bank details, or logins) plus your go-ahead to merge and deploy.
