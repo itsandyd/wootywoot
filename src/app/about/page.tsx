@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Coffee,
   ExternalLink,
   Heart,
   MessageSquare,
   Sparkles,
 } from "lucide-react";
-import { siteConfig } from "@/site.config";
+import { hasTipJar, siteConfig } from "@/site.config";
 import { buildAlternates } from "@/lib/metadata";
 import { TrollMascot, WootyLogo } from "@/components/BrandMarks";
 
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const tipEnabled = hasTipJar();
+
   return (
     <div className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6">
       <header className="wooty-grad-purple flex flex-col items-start gap-6 rounded-3xl border-[3px] border-outline p-6 text-cream shadow-lg sm:flex-row sm:items-center sm:p-8">
@@ -147,6 +150,15 @@ export default function AboutPage() {
           <Link href="/addons" className="wooty-btn-cream px-4 py-2 text-sm">
             Explore add-ons
           </Link>
+          {tipEnabled && (
+            <Link
+              href={siteConfig.support.tipPath}
+              className="wooty-btn-surface px-4 py-2 text-sm"
+            >
+              <Coffee className="h-4 w-4 text-gold" aria-hidden="true" />
+              <span>Tip Jar</span>
+            </Link>
+          )}
         </div>
       </section>
     </div>

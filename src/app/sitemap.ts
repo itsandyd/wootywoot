@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/site.config";
+import { hasTipJar, siteConfig } from "@/site.config";
 import {
   getAddonsData,
   getGuidesData,
@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/community",
     "/community/build",
     "/about",
+    ...(hasTipJar() ? [siteConfig.support.tipPath] : []),
   ].map((route) => ({
     url: `${base}${route}`,
     lastModified: now,

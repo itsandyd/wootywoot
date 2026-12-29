@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { siteConfig } from "@/site.config";
+import { hasTipJar, siteConfig } from "@/site.config";
 import { WootyLogo } from "@/components/BrandMarks";
 
 export function SiteFooter() {
+  const tipEnabled = hasTipJar();
+
   return (
     <footer className="mt-20 border-t border-line bg-surface">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -44,6 +46,14 @@ export function SiteFooter() {
             <Link href="/about" className="text-muted hover:text-ink">
               About
             </Link>
+            {tipEnabled && (
+              <Link
+                href={siteConfig.support.tipPath}
+                className="text-muted hover:text-ink"
+              >
+                Tip Jar
+              </Link>
+            )}
             <a
               href={siteConfig.community.githubRepoUrl}
               target="_blank"

@@ -15,6 +15,32 @@ export const games: readonly GameConfig[] = [
 
 export const currentGame = "wow-forever";
 
+export function parseTipJarUrl(raw: string | undefined | null): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || !trimmed.startsWith("https://")) {
+    return null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" || !parsed.hostname) {
+      return null;
+    }
+    return trimmed;
+  } catch {
+    return null;
+  }
+}
+
+export function getTipJarUrl(raw?: string | undefined | null): string | null {
+  const value =
+    arguments.length === 0 ? process.env.NEXT_PUBLIC_TIP_JAR_URL : raw;
+  return parseTipJarUrl(value);
+}
+
+export function hasTipJar(raw?: string | undefined | null): boolean {
+  return (arguments.length === 0 ? getTipJarUrl() : getTipJarUrl(raw)) !== null;
+}
+
 export const siteConfig = {
   brand: {
     name: "wootywoot",
@@ -49,6 +75,11 @@ export const siteConfig = {
     githubRepoUrl: "https://github.com/itsandyd/wootywoot",
     curseForgeAuthorUrl: "https://www.curseforge.com/wow/addons/wooty-portals",
     addonSubmitUrl: null as string | null,
+  },
+  support: {
+    providerName: "Ko-fi",
+    tipPath: "/tip",
+    tipUrl: parseTipJarUrl(process.env.NEXT_PUBLIC_TIP_JAR_URL),
   },
   nav: [
     { label: "Videos", href: "/videos" },

@@ -30,6 +30,7 @@ import {
   serializeJsonLd,
 } from "@/lib/metadata";
 import { AddonLogo } from "@/components/BrandMarks";
+import { AddonSupportCard } from "@/components/AddonSupportCard";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { CommentsSection } from "@/components/CommentsSection";
 import { CurseForgeButton } from "@/components/CurseForgeButton";
@@ -409,6 +410,9 @@ export default async function AddonDetailPage({
               </ul>
             </section>
           )}
+
+          {/* Subtle support card — official Wooty add-ons only, hidden when unconfigured */}
+          <AddonSupportCard official={addon.official} />
         </aside>
       </div>
 
